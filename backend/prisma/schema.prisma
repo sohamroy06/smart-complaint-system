@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+}
+
+enum Status {
+  PENDING
+  IN_PROGRESS
+  RESOLVED_BY_TECHNICIAN
+  CONFIRMED_BY_STUDENT
+  ESCALATED
+}
+
+enum Category {
+  ELECTRICITY
+  PLUMBING
+  GENERAL
+}
+
+model User {
+  id                      String      @id @default(uuid())
+  name                    String
+  email                   String      @unique
+  password                String
+  role                    Role
+  category_specialization Category?
+  createdAt               DateTime    @default(now())
+  assignedComplaints      Complaint[] @relation("TechnicianComplaints")
+}
+
+model Complaint {
+  id                   String           @id @default(uuid())
+  trackingId           String           @unique
+  enrollmentNumber     String
+  studentName          String
+  hostel               String
+  roomNumber           String
+  category             Category
+  issueType            String
+  status               Status           @default(PENDING)
+  priorityScore        Int              @default(0)
+  assignedTechnicianId String?
+  assignedTechnician   User?            @relation("TechnicianComplaints", fields: [assignedTechnicianId], references: [id])
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  resolvedAt           DateTime?
+  confirmedByStudent   Boolean          @default(false)
+  escalationLogs       EscalationLog[]
+}
+
+model EscalationLog {
+  id              String    @id @default(uuid())
+  complaintId     String
+  complaint       Complaint @relation(fields: [complaintId], references: [id])
+  escalationLevel String
+  createdAt       DateTime  @default(now())
+}
