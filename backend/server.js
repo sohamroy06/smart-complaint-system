@@ -25,6 +25,15 @@ const allowedOriginEntries = (process.env.CORS_ORIGIN || '')
 const allowedOrigins = allowedOriginEntries.filter((entry) => !entry.includes('*'));
 const wildcardOrigins = allowedOriginEntries.filter((entry) => entry.includes('*'));
 
+const isNetlifyOrigin = (origin) => {
+    try {
+        const hostname = new URL(origin).hostname.toLowerCase();
+        return hostname.endsWith('.netlify.app') || hostname === 'netlify.app';
+    } catch {
+        return false;
+    }
+};
+
 const isWildcardMatch = (origin) => {
     let hostname;
     try {
@@ -59,17 +68,23 @@ const corsOptions = {
             return callback(null, true);
         }
 
+        // In production, if CORS_ORIGIN was not configured yet, allow Netlify origins so the app remains usable.
+        if (allowedOriginEntries.length === 0 && isNetlifyOrigin(normalizedOrigin)) {
+            return callback(null, true);
+        }
+
         if (allowedOrigins.includes(normalizedOrigin) || isWildcardMatch(normalizedOrigin)) {
             return callback(null, true);
         }
 
-        return callback(new Error('Not allowed by CORS'));
+        return callback(null, false);
     },
     credentials: true,
 };
 
 // Middleware
 app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 
 // Routes
