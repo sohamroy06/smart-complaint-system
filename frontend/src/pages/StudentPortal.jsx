@@ -7,8 +7,11 @@ const ISSUES_BY_CATEGORY = {
     GENERAL: ['Cleaning issue', 'Furniture broken', 'Pest control', 'WiFi issue', 'Other'],
 };
 
-const CATEGORY_ICONS  = { ELECTRICITY: '⚡', PLUMBING: '🔧', GENERAL: '🏗️' };
-const CATEGORY_LABELS = { ELECTRICITY: 'Electricity', PLUMBING: 'Plumbing', GENERAL: 'General' };
+const CATEGORY_META = {
+    ELECTRICITY: { icon: '⚡', label: 'Electricity', desc: 'Power failures, outlet malfunctions, or lighting issues.' },
+    PLUMBING:    { icon: '💧', label: 'Plumbing',    desc: 'Leakages, drainage blocks, or water supply problems.' },
+    GENERAL:     { icon: '🏗️', label: 'General',     desc: 'Furniture repair, cleaning, pest control, WiFi.' },
+};
 
 export default function StudentPortal() {
     const [step, setStep] = useState(1);
@@ -16,10 +19,9 @@ export default function StudentPortal() {
     const [issueType, setIssueType] = useState('');
     const [customIssue, setCustomIssue] = useState('');
 
-    // Enrollment verification state
     const [enrollmentNumber, setEnrollmentNumber] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
-    const [verifiedStudent, setVerifiedStudent] = useState(null); // auto-filled from API
+    const [verifiedStudent, setVerifiedStudent] = useState(null);
     const [verifying, setVerifying] = useState(false);
     const [verifyError, setVerifyError] = useState('');
 
@@ -27,7 +29,6 @@ export default function StudentPortal() {
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
 
-    // ── Enrollment verification ──────────────────────────────────────────────
     const handleVerifyEnrollment = async () => {
         if (!enrollmentNumber.trim()) return;
         setVerifying(true);
@@ -35,7 +36,7 @@ export default function StudentPortal() {
         setVerifiedStudent(null);
         try {
             const res = await getStudentByEnrollment(enrollmentNumber.trim());
-            setVerifiedStudent(res.data); // { enrollmentNumber, name, hostel, roomNumber }
+            setVerifiedStudent(res.data);
         } catch (err) {
             setVerifyError(err.response?.data?.error || 'Enrollment number not found.');
         } finally {
@@ -43,7 +44,6 @@ export default function StudentPortal() {
         }
     };
 
-    // ── Issue selection handlers ─────────────────────────────────────────────
     const handleIssueSelect = (issue) => {
         setIssueType(issue);
         if (issue !== 'Other') {
@@ -59,17 +59,10 @@ export default function StudentPortal() {
         }
     };
 
-    // ── Form submission ──────────────────────────────────────────────────────
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!verifiedStudent) {
-            setError('Please verify your enrollment number first.');
-            return;
-        }
-        if (!phoneNumber.trim()) {
-            setError('Phone number is required.');
-            return;
-        }
+        if (!verifiedStudent) { setError('Please verify your enrollment number first.'); return; }
+        if (!phoneNumber.trim()) { setError('Phone number is required.'); return; }
         setLoading(true);
         setError('');
         try {
@@ -89,78 +82,110 @@ export default function StudentPortal() {
         }
     };
 
-    // ── Reset ────────────────────────────────────────────────────────────────
     const resetForm = () => {
-        setStep(1);
-        setCategory('');
-        setIssueType('');
-        setCustomIssue('');
-        setEnrollmentNumber('');
-        setPhoneNumber('');
-        setVerifiedStudent(null);
-        setVerifyError('');
-        setResult(null);
-        setError('');
-    };
-
-    // ── Common styles ────────────────────────────────────────────────────────
-    const labelStyle = { display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' };
-    const infoBoxStyle = {
-        padding: '16px 20px', borderRadius: '12px', marginBottom: '8px',
-        background: 'rgba(16,185,129,.06)', border: '1px solid rgba(16,185,129,.25)',
-        color: '#34d399', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '10px',
+        setStep(1); setCategory(''); setIssueType(''); setCustomIssue('');
+        setEnrollmentNumber(''); setPhoneNumber('');
+        setVerifiedStudent(null); setVerifyError('');
+        setResult(null); setError('');
     };
 
     return (
-        <div style={{ maxWidth: '800px', margin: '0 auto', padding: '40px 24px' }}>
-            {/* Header */}
-            <div className="animate-fadeInUp" style={{ textAlign: 'center', marginBottom: '48px' }}>
-                <div className="animate-float" style={{
-                    width: '80px', height: '80px', borderRadius: '24px', margin: '0 auto 24px',
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '36px', boxShadow: '0 12px 40px rgba(99,102,241,.35)',
-                }}>📝</div>
-                <h1 style={{
-                    fontSize: '2.4rem', fontWeight: 900, marginBottom: '12px',
-                    background: 'linear-gradient(135deg, #818cf8, #6366f1, #8b5cf6)',
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+        <div style={{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px' }}>
+            {/* Hero Header */}
+            <div className="animate-fadeInUp" style={{ marginBottom: '48px' }}>
+                <div style={{
+                    fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
+                    letterSpacing: '2px', color: 'var(--primary)', marginBottom: '12px',
                 }}>
-                    Submit a Complaint
+                    CAMPUS GRIEVANCE MANAGEMENT SYSTEM
+                </div>
+                <h1 className="font-display" style={{
+                    fontSize: '2.5rem', fontWeight: 800, marginBottom: '14px',
+                    lineHeight: 1.15, letterSpacing: '-0.02em',
+                }}>
+                    Resolution <span className="text-gradient">Portal</span>
                 </h1>
-                <p style={{ color: '#94a3b8', fontSize: '1.05rem', maxWidth: '400px', margin: '0 auto' }}>
-                    Report hostel maintenance issues quickly and easily
+                <p style={{
+                    color: 'var(--on-surface-muted)', fontSize: '1rem',
+                    maxWidth: '480px', lineHeight: 1.6,
+                }}>
+                    Log your campus maintenance concerns. Our system ensures priority resolution for all residents.
                 </p>
             </div>
 
             {/* Step Indicator */}
             <div className="step-indicator">
-                <div className={`step-dot ${step >= 1 ? (step > 1 ? 'completed' : 'active') : ''}`} />
+                <div className={`step-dot ${step >= 1 ? (step > 1 ? 'completed' : 'active') : ''}`}>
+                    {step > 1 ? '✓' : '1'}
+                </div>
                 <div className={`step-line ${step > 1 ? 'completed' : ''}`} />
-                <div className={`step-dot ${step >= 2 ? (step > 2 ? 'completed' : 'active') : ''}`} />
+                <div className={`step-dot ${step >= 2 ? (step > 2 ? 'completed' : 'active') : ''}`}>
+                    {step > 2 ? '✓' : '2'}
+                </div>
                 <div className={`step-line ${step > 2 ? 'completed' : ''}`} />
-                <div className={`step-dot ${step >= 3 ? (step > 3 ? 'completed' : 'active') : ''}`} />
+                <div className={`step-dot ${step >= 3 ? (step > 3 ? 'completed' : 'active') : ''}`}>
+                    {step > 3 ? '✓' : '3'}
+                </div>
+            </div>
+
+            {/* Step labels */}
+            <div style={{
+                display: 'flex', justifyContent: 'space-between',
+                maxWidth: '400px', margin: '-28px auto 36px',
+                fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
+                letterSpacing: '1px', color: 'var(--on-surface-dim)',
+            }}>
+                <span style={{ color: step === 1 ? 'var(--primary)' : undefined }}>Category</span>
+                <span style={{ color: step === 2 ? 'var(--primary)' : undefined }}>Issues</span>
+                <span style={{ color: step === 3 ? 'var(--primary)' : undefined }}>Verify</span>
             </div>
 
             {/* ── Step 1: Category ── */}
             {step === 1 && (
                 <div className="animate-fadeInUp">
-                    <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px', textAlign: 'center' }}>Choose Category</h2>
-                    <p style={{ color: '#64748b', fontSize: '0.9rem', textAlign: 'center', marginBottom: '28px' }}>Select the type of issue you're facing</p>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }}>
-                        {Object.keys(ISSUES_BY_CATEGORY).map((cat) => (
-                            <div
-                                key={cat}
-                                className={`category-card category-${cat.toLowerCase()} ${category === cat ? 'selected' : ''}`}
-                                onClick={() => { setCategory(cat); setTimeout(() => setStep(2), 300); }}
-                            >
-                                <div style={{ fontSize: '2.8rem', marginBottom: '14px' }}>{CATEGORY_ICONS[cat]}</div>
-                                <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{CATEGORY_LABELS[cat]}</div>
-                                <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '6px' }}>
-                                    {ISSUES_BY_CATEGORY[cat].length} options
+                    <div style={{
+                        display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+                        gap: '18px',
+                    }}>
+                        {Object.keys(ISSUES_BY_CATEGORY).map((cat) => {
+                            const meta = CATEGORY_META[cat];
+                            return (
+                                <div
+                                    key={cat}
+                                    className={`category-card category-${cat.toLowerCase()} ${category === cat ? 'selected' : ''}`}
+                                    onClick={() => { setCategory(cat); setTimeout(() => setStep(2), 300); }}
+                                >
+                                    <div style={{
+                                        width: '48px', height: '48px', borderRadius: '14px',
+                                        background: 'var(--surface-high)',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                        fontSize: '1.6rem', marginBottom: '16px',
+                                    }}>
+                                        {meta.icon}
+                                    </div>
+                                    <div style={{
+                                        fontSize: '1.05rem', fontWeight: 700,
+                                        marginBottom: '8px', color: 'var(--on-surface)',
+                                    }}>
+                                        {meta.label}
+                                    </div>
+                                    <div style={{
+                                        fontSize: '0.8rem', color: 'var(--on-surface-muted)',
+                                        lineHeight: 1.5, marginBottom: '16px',
+                                    }}>
+                                        {meta.desc}
+                                    </div>
+                                    <div style={{
+                                        fontSize: '0.75rem', fontWeight: 700,
+                                        textTransform: 'uppercase', letterSpacing: '1px',
+                                        color: 'var(--primary)',
+                                        display: 'flex', alignItems: 'center', gap: '6px',
+                                    }}>
+                                        SELECT CATEGORY <span>→</span>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             )}
@@ -168,91 +193,131 @@ export default function StudentPortal() {
             {/* ── Step 2: Issue Type ── */}
             {step === 2 && (
                 <div className="animate-fadeInUp">
-                    <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px', textAlign: 'center' }}>
-                        Select Issue — {CATEGORY_LABELS[category]}
+                    <h2 className="font-display" style={{
+                        fontSize: '1.3rem', fontWeight: 700, marginBottom: '6px',
+                    }}>
+                        Dynamic Issue Selection
                     </h2>
-                    <p style={{ color: '#64748b', fontSize: '0.9rem', textAlign: 'center', marginBottom: '28px' }}>
-                        Pick the specific problem or describe your own
+                    <p style={{
+                        color: 'var(--on-surface-muted)', fontSize: '0.88rem',
+                        marginBottom: '24px',
+                    }}>
+                        {CATEGORY_META[category]?.label} — pick the specific problem
                     </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         {ISSUES_BY_CATEGORY[category].map((issue) => (
                             <div
                                 key={issue}
                                 className="glass-card"
                                 onClick={() => handleIssueSelect(issue)}
                                 style={{
-                                    padding: '18px 24px', cursor: 'pointer', display: 'flex',
-                                    alignItems: 'center', justifyContent: 'space-between',
-                                    border: issueType === issue ? '1px solid rgba(99,102,241,.5)' : undefined,
-                                    background: issue === 'Other'
-                                        ? 'linear-gradient(135deg, rgba(139,92,246,.08), rgba(99,102,241,.04))'
-                                        : undefined,
+                                    padding: '16px 22px', cursor: 'pointer',
+                                    display: 'flex', alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    borderLeft: issueType === issue ? '3px solid var(--primary)' : '3px solid transparent',
                                 }}
                             >
-                                <span style={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    {issue === 'Other' && <span style={{ fontSize: '1.1rem' }}>✏️</span>}
+                                <span style={{
+                                    fontWeight: 500, display: 'flex',
+                                    alignItems: 'center', gap: '10px',
+                                    color: 'var(--on-surface)',
+                                }}>
+                                    {issue === 'Other' && <span>✏️</span>}
                                     {issue}
                                 </span>
-                                <span style={{ color: '#64748b', fontSize: '1.2rem' }}>→</span>
+                                <span style={{ color: 'var(--on-surface-dim)' }}>→</span>
                             </div>
                         ))}
                     </div>
 
                     {issueType === 'Other' && (
                         <div className="animate-fadeInUp" style={{
-                            marginTop: '20px', padding: '24px', borderRadius: '16px',
-                            background: 'linear-gradient(135deg, rgba(139,92,246,.06), rgba(99,102,241,.03))',
-                            border: '1px solid rgba(139,92,246,.2)',
+                            marginTop: '16px', padding: '22px',
+                            borderRadius: 'var(--radius-lg)',
+                            background: 'var(--surface-high)',
                         }}>
-                            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '10px', color: '#a78bfa' }}>
-                                ✏️ Describe your issue
+                            <label style={{
+                                display: 'block', fontSize: '0.8rem', fontWeight: 700,
+                                marginBottom: '10px', color: 'var(--primary)',
+                                textTransform: 'uppercase', letterSpacing: '1px',
+                            }}>
+                                Additional Context
                             </label>
                             <textarea
                                 className="textarea-field"
-                                placeholder="Please describe your complaint in detail..."
+                                placeholder="Describe the issue in detail..."
                                 value={customIssue}
                                 onChange={(e) => setCustomIssue(e.target.value)}
                                 rows={4}
-                                style={{ marginBottom: '14px' }}
+                                style={{ marginBottom: '12px' }}
                             />
-                            <button className="btn-primary" onClick={handleOtherSubmit} disabled={!customIssue.trim()} style={{ width: '100%' }}>
+                            <button className="btn-primary" onClick={handleOtherSubmit}
+                                disabled={!customIssue.trim()} style={{ width: '100%' }}>
                                 Continue with this issue →
                             </button>
                         </div>
                     )}
 
-                    <button className="btn-secondary" onClick={() => { setStep(1); setCategory(''); setIssueType(''); setCustomIssue(''); }} style={{ marginTop: '20px' }}>
+                    <button className="btn-secondary" onClick={() => {
+                        setStep(1); setCategory(''); setIssueType(''); setCustomIssue('');
+                    }} style={{ marginTop: '16px' }}>
                         ← Back
                     </button>
                 </div>
             )}
 
-            {/* ── Step 3: Details Form (with enrollment verification) ── */}
+            {/* ── Step 3: Details Form ── */}
             {step === 3 && (
                 <div className="animate-fadeInUp">
-                    <div className="glass-card" style={{ padding: '36px' }}>
-                        <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px' }}>Enter Details</h2>
+                    <div className="glass-card-static" style={{ padding: '32px' }}>
                         <div style={{
-                            color: '#818cf8', marginBottom: '28px', fontSize: '0.88rem',
-                            padding: '8px 14px', borderRadius: '10px', display: 'inline-block',
-                            background: 'rgba(99,102,241,.08)', border: '1px solid rgba(99,102,241,.15)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                            marginBottom: '24px', flexWrap: 'wrap', gap: '10px',
                         }}>
-                            {CATEGORY_LABELS[category]} → {issueType}
+                            <h2 className="font-display" style={{
+                                fontSize: '1.2rem', fontWeight: 700,
+                            }}>
+                                Identity Verification
+                            </h2>
+                            <span style={{
+                                fontSize: '0.78rem', fontWeight: 600,
+                                color: 'var(--on-surface-muted)',
+                            }}>
+                                Step 3 of 3 · Secure Session
+                            </span>
+                        </div>
+
+                        <div style={{
+                            padding: '8px 14px', borderRadius: '10px',
+                            display: 'inline-flex', alignItems: 'center', gap: '8px',
+                            background: 'rgba(59,191,250,0.06)',
+                            color: 'var(--primary)', fontSize: '0.85rem', fontWeight: 600,
+                            marginBottom: '24px',
+                        }}>
+                            📂 {CATEGORY_META[category]?.label} → {issueType}
                         </div>
 
                         {error && (
                             <div style={{
-                                padding: '12px 16px', borderRadius: '12px', marginBottom: '20px',
-                                background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)',
-                                color: '#f87171', fontSize: '0.9rem',
+                                padding: '12px 16px', borderRadius: 'var(--radius)',
+                                marginBottom: '18px',
+                                background: 'rgba(255,92,92,0.06)',
+                                color: 'var(--danger)', fontSize: '0.88rem',
                             }}>{error}</div>
                         )}
 
-                        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-
-                            {/* ── Enrollment verification block ── */}
+                        <form onSubmit={handleSubmit} style={{
+                            display: 'flex', flexDirection: 'column', gap: '20px',
+                        }}>
+                            {/* Enrollment */}
                             <div>
-                                <label style={labelStyle}>Enrollment Number *</label>
+                                <label style={{
+                                    display: 'block', fontSize: '0.72rem', fontWeight: 700,
+                                    marginBottom: '8px', color: 'var(--on-surface-dim)',
+                                    textTransform: 'uppercase', letterSpacing: '1px',
+                                }}>
+                                    Enrollment Number
+                                </label>
                                 <div style={{ display: 'flex', gap: '10px' }}>
                                     <input
                                         className="input-field"
@@ -260,57 +325,63 @@ export default function StudentPortal() {
                                         value={enrollmentNumber}
                                         onChange={(e) => {
                                             setEnrollmentNumber(e.target.value);
-                                            setVerifiedStudent(null);
-                                            setVerifyError('');
+                                            setVerifiedStudent(null); setVerifyError('');
                                         }}
                                         style={{ flex: 1 }}
                                         required
                                     />
-                                    <button
-                                        type="button"
-                                        className="btn-primary"
+                                    <button type="button" className="btn-primary"
                                         onClick={handleVerifyEnrollment}
                                         disabled={verifying || !enrollmentNumber.trim()}
-                                        style={{ whiteSpace: 'nowrap', padding: '0 20px' }}
-                                    >
-                                        {verifying ? '…' : '✓ Verify'}
+                                        style={{ whiteSpace: 'nowrap', padding: '0 20px' }}>
+                                        {verifying ? '...' : '✓ Verify'}
                                     </button>
                                 </div>
 
-                                {/* Verification error */}
                                 {verifyError && (
                                     <div style={{
-                                        marginTop: '10px', padding: '10px 14px', borderRadius: '10px',
-                                        background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)',
-                                        color: '#f87171', fontSize: '0.85rem',
+                                        marginTop: '10px', padding: '10px 14px',
+                                        borderRadius: '10px',
+                                        background: 'rgba(255,92,92,0.06)',
+                                        color: 'var(--danger)', fontSize: '0.84rem',
                                     }}>❌ {verifyError}</div>
                                 )}
 
-                                {/* Auto-filled preview */}
                                 {verifiedStudent && (
                                     <div className="animate-fadeInUp" style={{ marginTop: '14px' }}>
-                                        <div style={infoBoxStyle}>
-                                            <span style={{ fontSize: '1.2rem' }}>✅</span>
+                                        <div style={{
+                                            padding: '14px 18px', borderRadius: '12px',
+                                            background: 'rgba(105,246,184,0.06)',
+                                            color: 'var(--secondary)', fontSize: '0.88rem',
+                                            display: 'flex', alignItems: 'center', gap: '10px',
+                                        }}>
+                                            <span style={{ fontSize: '1.1rem' }}>✅</span>
                                             <div>
-                                                <div style={{ fontWeight: 700, marginBottom: '4px' }}>{verifiedStudent.name}</div>
-                                                <div style={{ opacity: 0.8 }}>{verifiedStudent.hostel} · Room {verifiedStudent.roomNumber}</div>
+                                                <div style={{ fontWeight: 700, marginBottom: '3px' }}>
+                                                    {verifiedStudent.name}
+                                                </div>
+                                                <div style={{ opacity: 0.8, fontSize: '0.84rem' }}>
+                                                    {verifiedStudent.hostel} · Room {verifiedStudent.roomNumber}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '6px' }}>
-                                            ✔ Name, hostel and room will be auto-filled from your student record.
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* ── Phone number ── */}
+                            {/* Phone */}
                             <div>
-                                <label style={labelStyle}>Phone Number * <span style={{ color: '#64748b', fontWeight: 400 }}>(for SMS updates & phone tracking)</span></label>
+                                <label style={{
+                                    display: 'block', fontSize: '0.72rem', fontWeight: 700,
+                                    marginBottom: '8px', color: 'var(--on-surface-dim)',
+                                    textTransform: 'uppercase', letterSpacing: '1px',
+                                }}>
+                                    Phone Number
+                                </label>
                                 <input
                                     className="input-field"
-                                    placeholder="e.g. 9876543210"
-                                    type="tel"
-                                    maxLength={15}
+                                    placeholder="+91 98XXX XXXXX"
+                                    type="tel" maxLength={15}
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value)}
                                     required
@@ -318,21 +389,22 @@ export default function StudentPortal() {
                             </div>
 
                             <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                                <button type="button" className="btn-secondary" onClick={() => setStep(2)}>← Back</button>
-                                <button
-                                    type="submit"
-                                    className="btn-primary"
+                                <button type="button" className="btn-secondary" onClick={() => setStep(2)}>
+                                    ← Back
+                                </button>
+                                <button type="submit" className="btn-primary"
                                     disabled={loading || !verifiedStudent}
-                                    style={{ flex: 1 }}
-                                    title={!verifiedStudent ? 'Please verify your enrollment number first' : ''}
-                                >
-                                    {loading ? 'Submitting...' : '🚀 Submit Complaint'}
+                                    style={{ flex: 1 }}>
+                                    {loading ? 'Submitting...' : 'INITIATE RESOLUTION 🚀'}
                                 </button>
                             </div>
 
                             {!verifiedStudent && (
-                                <p style={{ fontSize: '0.8rem', color: '#64748b', textAlign: 'center', margin: 0 }}>
-                                    Verify your enrollment number above to enable submission.
+                                <p style={{
+                                    fontSize: '0.78rem', color: 'var(--on-surface-dim)',
+                                    textAlign: 'center', margin: 0,
+                                }}>
+                                    Verify your enrollment number to enable submission.
                                 </p>
                             )}
                         </form>
@@ -343,42 +415,68 @@ export default function StudentPortal() {
             {/* ── Step 4: Success ── */}
             {step === 4 && result && (
                 <div className="animate-fadeInUp" style={{ textAlign: 'center' }}>
-                    <div className="glass-card" style={{ padding: '52px 40px' }}>
-                        <div className="animate-float" style={{ fontSize: '4rem', marginBottom: '20px' }}>✅</div>
-                        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '12px' }}>Complaint Submitted!</h2>
-                        <p style={{ color: '#94a3b8', marginBottom: '32px' }}>Your complaint has been registered successfully.</p>
+                    <div className="glass-card-static" style={{ padding: '52px 36px' }}>
+                        <div className="animate-float" style={{ fontSize: '3.5rem', marginBottom: '18px' }}>✅</div>
+                        <h2 className="font-display" style={{
+                            fontSize: '1.6rem', fontWeight: 800, marginBottom: '10px',
+                        }}>
+                            Complaint Submitted!
+                        </h2>
+                        <p style={{ color: 'var(--on-surface-muted)', marginBottom: '28px' }}>
+                            Your grievance has been registered and assigned for resolution.
+                        </p>
 
                         <div style={{
-                            padding: '24px', borderRadius: '16px', marginBottom: '32px',
-                            background: 'linear-gradient(135deg, rgba(99,102,241,.08), rgba(139,92,246,.04))',
-                            border: '1px solid rgba(99,102,241,.2)',
+                            padding: '24px', borderRadius: 'var(--radius-lg)',
+                            marginBottom: '28px',
+                            background: 'var(--surface-high)',
                         }}>
-                            <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: '10px' }}>Your Tracking ID</div>
                             <div style={{
+                                fontSize: '0.72rem', color: 'var(--on-surface-dim)',
+                                marginBottom: '8px', textTransform: 'uppercase',
+                                letterSpacing: '1px', fontWeight: 700,
+                            }}>
+                                Your Tracking ID
+                            </div>
+                            <div className="text-gradient font-display" style={{
                                 fontSize: '2.2rem', fontWeight: 900, letterSpacing: '4px',
-                                background: 'linear-gradient(135deg, #818cf8, #6366f1, #a78bfa)',
-                                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                            }}>{result.trackingId}</div>
-                            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '10px' }}>
+                            }}>
+                                {result.trackingId}
+                            </div>
+                            <div style={{
+                                fontSize: '0.78rem', color: 'var(--on-surface-dim)',
+                                marginTop: '8px',
+                            }}>
                                 Save this ID to track your complaint status
                             </div>
                         </div>
 
                         <div style={{
-                            padding: '14px 18px', borderRadius: '12px', marginBottom: '28px',
-                            background: 'rgba(16,185,129,.06)', border: '1px solid rgba(16,185,129,.2)',
-                            color: '#6ee7b7', fontSize: '0.85rem',
+                            padding: '12px 16px', borderRadius: '12px', marginBottom: '24px',
+                            background: 'rgba(105,246,184,0.04)',
+                            color: 'var(--secondary)', fontSize: '0.84rem',
                         }}>
-                            📱 You can also track all your complaints using your phone number: <strong>{phoneNumber}</strong>
+                            📱 Track all complaints with phone: <strong>{phoneNumber}</strong>
                         </div>
 
                         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
                             <button className="btn-secondary" onClick={resetForm}>Submit Another</button>
-                            <button className="btn-primary" onClick={() => window.location.href = `/track?id=${result.trackingId}`}>
+                            <button className="btn-primary"
+                                onClick={() => window.location.href = `/track?id=${result.trackingId}`}>
                                 Track Complaint →
                             </button>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* SLA commitment footer */}
+            {step <= 3 && (
+                <div className="animate-fadeInUp" style={{
+                    marginTop: '36px', textAlign: 'center',
+                    fontSize: '0.78rem', color: 'var(--on-surface-dim)',
+                }}>
+                    By submitting, you trigger a priority ticket in the Campus Management System. SLA: 4-6 Hours.
                 </div>
             )}
         </div>

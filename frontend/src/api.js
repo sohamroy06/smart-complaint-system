@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: '/api',
+    baseURL: import.meta.env.VITE_API_URL || '/api',
 });
 
 // Add JWT token to requests if available
@@ -28,13 +28,20 @@ api.interceptors.response.use(
     }
 );
 
-// [NEW] Verify enrollment number and get student info for form auto-fill
+// Student verification
 export const getStudentByEnrollment = (enrollmentNumber) =>
     api.get(`/students/${enrollmentNumber}`);
 
-// [NEW] Fetch all complaints tied to a phone number
+// Phone-based tracking
 export const getComplaintsByPhone = (phoneNumber) =>
     api.get(`/complaints/phone/${encodeURIComponent(phoneNumber)}`);
 
-export default api;
+// Admin: toggle urgent status
+export const toggleUrgentStatus = (id) =>
+    api.patch(`/admin/complaints/${id}/urgent`);
 
+// Admin: get technicians list
+export const getTechnicians = () =>
+    api.get('/admin/technicians');
+
+export default api;

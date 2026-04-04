@@ -2,14 +2,16 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { getComplaintsByPhone } from '../api.js';
 import { StatusBadge, EscalationDot } from '../components/StatusBadge.jsx';
+import DaysPendingBadge from '../components/DaysPendingBadge.jsx';
+import HostelBadge from '../components/HostelBadge.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 export default function TrackComplaint() {
     const [searchParams] = useSearchParams();
+    const [activeTab, setActiveTab] = useState('id');
 
-    // ── Tab state ────────────────────────────────────────────────────────────
-    const [activeTab, setActiveTab] = useState('id'); // 'id' | 'phone'
-
-    // ── Track by ID ──────────────────────────────────────────────────────────
+    // Track by ID
     const [trackingId, setTrackingId] = useState(searchParams.get('id') || '');
     const [complaint, setComplaint] = useState(null);
     const [loadingId, setLoadingId] = useState(false);
@@ -17,24 +19,20 @@ export default function TrackComplaint() {
     const [errorId, setErrorId] = useState('');
     const [message, setMessage] = useState('');
 
-    // ── Track by Phone ───────────────────────────────────────────────────────
+    // Track by Phone
     const [phoneNumber, setPhoneNumber] = useState('');
     const [phoneComplaints, setPhoneComplaints] = useState(null);
     const [loadingPhone, setLoadingPhone] = useState(false);
     const [errorPhone, setErrorPhone] = useState('');
 
-    // Auto-track on load if ID is in URL
     useEffect(() => {
         if (searchParams.get('id')) handleTrack();
     }, []);
 
-    // ── Handlers — Track by ID ───────────────────────────────────────────────
     const handleTrack = async (e) => {
         if (e) e.preventDefault();
         if (!trackingId.trim()) return;
-        setLoadingId(true);
-        setErrorId('');
-        setComplaint(null);
+        setLoadingId(true); setErrorId(''); setComplaint(null);
         try {
             const res = await api.get(`/complaints/track/${trackingId.trim()}`);
             setComplaint(res.data);
@@ -46,8 +44,7 @@ export default function TrackComplaint() {
     };
 
     const handleConfirm = async () => {
-        setConfirming(true);
-        setMessage('');
+        setConfirming(true); setMessage('');
         try {
             await api.post(`/complaints/${complaint.id}/confirm`);
             setMessage('✅ Resolution confirmed. Thank you!');
@@ -60,13 +57,10 @@ export default function TrackComplaint() {
         }
     };
 
-    // ── Handlers — Track by Phone ────────────────────────────────────────────
     const handlePhoneTrack = async (e) => {
         if (e) e.preventDefault();
         if (!phoneNumber.trim()) return;
-        setLoadingPhone(true);
-        setErrorPhone('');
-        setPhoneComplaints(null);
+        setLoadingPhone(true); setErrorPhone(''); setPhoneComplaints(null);
         try {
             const res = await getComplaintsByPhone(phoneNumber.trim());
             setPhoneComplaints(res.data);
@@ -77,7 +71,6 @@ export default function TrackComplaint() {
         }
     };
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
     const formatDate = (d) => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
     const STATUS_STEPS  = ['PENDING', 'IN_PROGRESS', 'RESOLVED_BY_TECHNICIAN', 'CONFIRMED_BY_STUDENT'];
@@ -85,39 +78,40 @@ export default function TrackComplaint() {
     const STATUS_ICONS  = { PENDING: '📋', IN_PROGRESS: '🔨', RESOLVED_BY_TECHNICIAN: '✅', CONFIRMED_BY_STUDENT: '🎉' };
     const getStepIndex  = (status) => { const i = STATUS_STEPS.indexOf(status); return i >= 0 ? i : 0; };
 
-    // ── Tab button style ─────────────────────────────────────────────────────
     const tabStyle = (active) => ({
-        flex: 1, padding: '12px 24px', borderRadius: '12px', fontWeight: 700,
-        fontSize: '0.92rem', cursor: 'pointer', border: 'none', transition: 'all 0.2s',
-        background: active ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 'rgba(15,20,40,.6)',
-        color: active ? '#fff' : '#64748b',
-        boxShadow: active ? '0 4px 20px rgba(99,102,241,.3)' : 'none',
+        flex: 1, padding: '12px 24px', borderRadius: 'var(--radius)',
+        fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
+        border: 'none', transition: 'all 0.2s',
+        fontFamily: "'Inter', sans-serif",
+        background: active ? 'linear-gradient(135deg, var(--primary), var(--primary-container))' : 'var(--surface-high)',
+        color: active ? '#fff' : 'var(--on-surface-dim)',
+        boxShadow: active ? '0 4px 16px var(--glow)' : 'none',
     });
 
     return (
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '40px 24px' }}>
-            {/* Header */}
-            <div className="animate-fadeInUp" style={{ textAlign: 'center', marginBottom: '40px' }}>
-                <div className="animate-float" style={{
-                    width: '76px', height: '76px', borderRadius: '22px', margin: '0 auto 22px',
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '34px', boxShadow: '0 12px 40px rgba(99,102,241,.35)',
-                }}>🔍</div>
-                <h1 style={{
-                    fontSize: '2.2rem', fontWeight: 900, marginBottom: '12px',
-                    background: 'linear-gradient(135deg, #818cf8, #6366f1)',
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+        <div style={{ maxWidth: '760px', margin: '0 auto', padding: '40px 24px' }}>
+            {/* Hero */}
+            <div className="animate-fadeInUp" style={{ marginBottom: '36px' }}>
+                <h1 className="font-display" style={{
+                    fontSize: '2.4rem', fontWeight: 800, marginBottom: '12px',
+                    lineHeight: 1.15, letterSpacing: '-0.02em',
                 }}>
-                    Track Your Complaint
+                    Track Your <span className="text-gradient">Resolution</span>
                 </h1>
-                <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
-                    Track by Tracking ID or search all complaints by phone number
+                <p style={{
+                    color: 'var(--on-surface-muted)', fontSize: '0.95rem',
+                    maxWidth: '480px',
+                }}>
+                    Enter your tracking ID or phone number to view the status of your reported issues.
                 </p>
             </div>
 
-            {/* ── Tabs ── */}
-            <div className="animate-fadeInUp" style={{ display: 'flex', gap: '10px', marginBottom: '28px', padding: '6px', background: 'rgba(10,14,26,.5)', borderRadius: '16px', border: '1px solid rgba(99,102,241,.1)' }}>
+            {/* Tabs */}
+            <div className="animate-fadeInUp" style={{
+                display: 'flex', gap: '8px', marginBottom: '28px',
+                padding: '5px', background: 'var(--surface-variant)',
+                borderRadius: 'var(--radius-lg)',
+            }}>
                 <button style={tabStyle(activeTab === 'id')} onClick={() => setActiveTab('id')}>
                     🔖 Track by ID
                 </button>
@@ -126,27 +120,29 @@ export default function TrackComplaint() {
                 </button>
             </div>
 
-            {/* ══════════════════════ TAB: Track by ID ══════════════════════ */}
+            {/* ══════ TAB: Track by ID ══════ */}
             {activeTab === 'id' && (
                 <div>
-                    <form onSubmit={handleTrack} style={{ display: 'flex', gap: '12px', marginBottom: '32px' }} className="animate-fadeInUp">
+                    <form onSubmit={handleTrack} className="animate-fadeInUp" style={{
+                        display: 'flex', gap: '12px', marginBottom: '28px',
+                    }}>
                         <input
                             className="input-field"
                             placeholder="Enter Tracking ID (e.g. TRK-ABC123)"
                             value={trackingId}
                             onChange={(e) => setTrackingId(e.target.value.toUpperCase())}
-                            style={{ flex: 1, fontSize: '1.05rem', letterSpacing: '1.5px', fontWeight: 600 }}
+                            style={{ flex: 1, fontSize: '1rem', letterSpacing: '1.5px', fontWeight: 600 }}
                         />
                         <button type="submit" className="btn-primary" disabled={loadingId} style={{ whiteSpace: 'nowrap' }}>
-                            {loadingId ? 'Searching...' : '🔍 Track'}
+                            {loadingId ? 'Searching...' : 'Search'}
                         </button>
                     </form>
 
                     {errorId && (
                         <div className="animate-fadeInUp" style={{
-                            padding: '18px 22px', borderRadius: '14px', marginBottom: '20px',
-                            background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)',
-                            color: '#f87171', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                            padding: '16px 20px', borderRadius: 'var(--radius)', marginBottom: '20px',
+                            background: 'rgba(255,92,92,0.06)', color: 'var(--danger)',
+                            textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
                         }}>
                             <span style={{ fontSize: '1.2rem' }}>😕</span> {errorId}
                         </div>
@@ -154,69 +150,107 @@ export default function TrackComplaint() {
 
                     {message && (
                         <div className="animate-fadeInUp" style={{
-                            padding: '18px 22px', borderRadius: '14px', marginBottom: '20px',
-                            background: 'rgba(16,185,129,.08)', border: '1px solid rgba(16,185,129,.2)',
-                            color: '#34d399', textAlign: 'center', fontWeight: 600,
+                            padding: '16px 20px', borderRadius: 'var(--radius)', marginBottom: '20px',
+                            background: 'rgba(105,246,184,0.06)',
+                            color: 'var(--secondary)', textAlign: 'center', fontWeight: 600,
                         }}>{message}</div>
                     )}
 
-                    {complaint && <ComplaintDetail complaint={complaint} onConfirm={handleConfirm} confirming={confirming} formatDate={formatDate} STATUS_STEPS={STATUS_STEPS} STATUS_LABELS={STATUS_LABELS} STATUS_ICONS={STATUS_ICONS} getStepIndex={getStepIndex} />}
+                    {complaint && (
+                        <ComplaintDetail
+                            complaint={complaint}
+                            onConfirm={handleConfirm}
+                            confirming={confirming}
+                            formatDate={formatDate}
+                            STATUS_STEPS={STATUS_STEPS}
+                            STATUS_LABELS={STATUS_LABELS}
+                            STATUS_ICONS={STATUS_ICONS}
+                            getStepIndex={getStepIndex}
+                        />
+                    )}
                 </div>
             )}
 
-            {/* ══════════════════════ TAB: Track by Phone ══════════════════════ */}
+            {/* ══════ TAB: Track by Phone ══════ */}
             {activeTab === 'phone' && (
                 <div>
-                    <form onSubmit={handlePhoneTrack} style={{ display: 'flex', gap: '12px', marginBottom: '32px' }} className="animate-fadeInUp">
+                    <form onSubmit={handlePhoneTrack} className="animate-fadeInUp" style={{
+                        display: 'flex', gap: '12px', marginBottom: '28px',
+                    }}>
                         <input
                             className="input-field"
-                            placeholder="Enter your phone number (e.g. 9876543210)"
-                            type="tel"
-                            maxLength={15}
+                            placeholder="+91 98765 43210"
+                            type="tel" maxLength={15}
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
-                            style={{ flex: 1, fontSize: '1.05rem' }}
+                            style={{ flex: 1, fontSize: '1rem' }}
                         />
                         <button type="submit" className="btn-primary" disabled={loadingPhone} style={{ whiteSpace: 'nowrap' }}>
-                            {loadingPhone ? 'Searching...' : '📱 Search'}
+                            {loadingPhone ? 'Searching...' : 'Search'}
                         </button>
                     </form>
 
                     {errorPhone && (
                         <div className="animate-fadeInUp" style={{
-                            padding: '18px 22px', borderRadius: '14px', marginBottom: '20px',
-                            background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)',
-                            color: '#f87171', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                            padding: '16px 20px', borderRadius: 'var(--radius)', marginBottom: '20px',
+                            background: 'rgba(255,92,92,0.06)', color: 'var(--danger)',
+                            textAlign: 'center',
                         }}>
-                            <span style={{ fontSize: '1.2rem' }}>😕</span> {errorPhone}
+                            😕 {errorPhone}
                         </div>
                     )}
+
+                    {loadingPhone && <LoadingSpinner message="Searching complaints..." />}
 
                     {phoneComplaints !== null && (
                         <div className="animate-fadeInUp">
                             {phoneComplaints.length === 0 ? (
-                                <div style={{
-                                    textAlign: 'center', padding: '48px 24px', borderRadius: '16px',
-                                    background: 'rgba(10,14,26,.4)', border: '1px solid rgba(99,102,241,.08)',
-                                    color: '#64748b',
-                                }}>
-                                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📭</div>
-                                    <div style={{ fontWeight: 600 }}>No complaints found for this phone number.</div>
-                                    <div style={{ fontSize: '0.85rem', marginTop: '8px' }}>Try the phone number you entered when submitting your complaint.</div>
-                                </div>
+                                <EmptyState
+                                    icon="📭"
+                                    title="No complaints found"
+                                    message="Try the phone number you used when submitting your complaint."
+                                />
                             ) : (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                                    <div style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '4px' }}>
-                                        Found <strong style={{ color: '#818cf8' }}>{phoneComplaints.length}</strong> complaint(s) for this number
+                                <div>
+                                    <div style={{
+                                        display: 'flex', justifyContent: 'space-between',
+                                        alignItems: 'center', marginBottom: '16px',
+                                    }}>
+                                        <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+                                            Active Complaints
+                                        </div>
+                                        {/* SLA legend */}
+                                        <div style={{
+                                            display: 'flex', gap: '12px',
+                                            fontSize: '0.68rem', fontWeight: 700,
+                                            color: 'var(--on-surface-dim)',
+                                            textTransform: 'uppercase', letterSpacing: '0.5px',
+                                        }}>
+                                            <span>🟢 0-1 DAYS</span>
+                                            <span>🟡 2 DAYS</span>
+                                            <span>🔴 3+ DAYS</span>
+                                        </div>
                                     </div>
-                                    {phoneComplaints.map((c) => (
-                                        <PhoneComplaintCard
-                                            key={c.id}
-                                            complaint={c}
-                                            formatDate={formatDate}
-                                            onTrackById={() => { setTrackingId(c.trackingId); setActiveTab('id'); setTimeout(() => handleTrack(), 100); }}
-                                        />
-                                    ))}
+                                    <div style={{
+                                        fontSize: '0.84rem', color: 'var(--on-surface-muted)',
+                                        marginBottom: '16px',
+                                    }}>
+                                        Found <strong style={{ color: 'var(--primary)' }}>{phoneComplaints.length}</strong> record(s) associated with this number
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                        {phoneComplaints.map((c) => (
+                                            <PhoneComplaintCard
+                                                key={c.id}
+                                                complaint={c}
+                                                formatDate={formatDate}
+                                                onTrackById={() => {
+                                                    setTrackingId(c.trackingId);
+                                                    setActiveTab('id');
+                                                    setTimeout(() => handleTrack(), 100);
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -227,19 +261,34 @@ export default function TrackComplaint() {
     );
 }
 
-// ── Full complaint detail card (used in "Track by ID" tab) ───────────────────
+/* ── Full complaint detail ─────────────────────────────────────────── */
 function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_STEPS, STATUS_LABELS, STATUS_ICONS, getStepIndex }) {
     return (
-        <div className="glass-card animate-fadeInUp" style={{ padding: '36px' }}>
+        <div className="glass-card-static animate-fadeInUp" style={{
+            padding: '32px',
+            borderLeft: complaint.isUrgent ? '3px solid var(--danger)' : 'none',
+        }}>
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '14px' }}>
+            <div style={{
+                display: 'flex', justifyContent: 'space-between',
+                alignItems: 'center', marginBottom: '24px',
+                flexWrap: 'wrap', gap: '14px',
+            }}>
                 <div>
-                    <div style={{ fontSize: '0.78rem', color: '#4b5563', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tracking ID</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '3px', color: '#818cf8' }}>{complaint.trackingId}</div>
+                    <div style={{
+                        fontSize: '0.68rem', color: 'var(--on-surface-dim)',
+                        fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px',
+                    }}>Tracking ID</div>
+                    <div style={{
+                        fontSize: '1.5rem', fontWeight: 900,
+                        letterSpacing: '3px', color: 'var(--primary)',
+                        fontFamily: 'monospace',
+                    }}>{complaint.trackingId}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <DaysPendingBadge createdAt={complaint.createdAt} />
                     <EscalationDot level={complaint.escalationLevel} />
-                    <StatusBadge status={complaint.status} />
+                    <StatusBadge status={complaint.status} isUrgent={complaint.isUrgent} />
                 </div>
             </div>
 
@@ -247,32 +296,43 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
             {complaint.status !== 'ESCALATED' && (
                 <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    marginBottom: '28px', padding: '20px', borderRadius: '14px',
-                    background: 'rgba(10,14,26,.5)', border: '1px solid rgba(99,102,241,.08)',
+                    marginBottom: '24px', padding: '18px', borderRadius: 'var(--radius)',
+                    background: 'var(--surface-variant)',
                 }}>
                     {STATUS_STEPS.map((s, i) => (
-                        <div key={s} style={{ display: 'flex', alignItems: 'center', flex: i < STATUS_STEPS.length - 1 ? 1 : 'none' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', minWidth: '60px' }}>
+                        <div key={s} style={{
+                            display: 'flex', alignItems: 'center',
+                            flex: i < STATUS_STEPS.length - 1 ? 1 : 'none',
+                        }}>
+                            <div style={{
+                                display: 'flex', flexDirection: 'column',
+                                alignItems: 'center', gap: '4px', minWidth: '56px',
+                            }}>
                                 <div style={{
-                                    width: '32px', height: '32px', borderRadius: '50%',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px',
-                                    background: getStepIndex(complaint.status) >= i ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 'rgba(30,41,59,.8)',
-                                    border: getStepIndex(complaint.status) >= i ? 'none' : '2px solid rgba(71,85,105,.3)',
-                                    boxShadow: getStepIndex(complaint.status) >= i ? '0 4px 12px rgba(99,102,241,.3)' : 'none',
+                                    width: '30px', height: '30px', borderRadius: '50%',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    fontSize: '13px',
+                                    background: getStepIndex(complaint.status) >= i
+                                        ? 'linear-gradient(135deg, var(--primary), var(--primary-container))' : 'var(--surface-high)',
+                                    border: getStepIndex(complaint.status) >= i ? 'none' : '2px solid var(--on-surface-dim)',
+                                    boxShadow: getStepIndex(complaint.status) >= i ? '0 4px 12px var(--glow)' : 'none',
                                 }}>
                                     {STATUS_ICONS[s]}
                                 </div>
                                 <div style={{
-                                    fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase',
-                                    color: getStepIndex(complaint.status) >= i ? '#818cf8' : '#4b5563', letterSpacing: '0.3px',
+                                    fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase',
+                                    color: getStepIndex(complaint.status) >= i ? 'var(--primary)' : 'var(--on-surface-dim)',
+                                    letterSpacing: '0.3px',
                                 }}>
                                     {STATUS_LABELS[s]}
                                 </div>
                             </div>
                             {i < STATUS_STEPS.length - 1 && (
                                 <div style={{
-                                    flex: 1, height: '2px', margin: '0 8px', marginBottom: '20px',
-                                    background: getStepIndex(complaint.status) > i ? 'linear-gradient(90deg, #6366f1, #8b5cf6)' : 'rgba(71,85,105,.2)',
+                                    flex: 1, height: '2px', margin: '0 6px', marginBottom: '18px',
+                                    background: getStepIndex(complaint.status) > i
+                                        ? 'linear-gradient(90deg, var(--primary), var(--secondary))' : 'var(--on-surface-dim)',
+                                    opacity: getStepIndex(complaint.status) > i ? 1 : 0.2,
                                     borderRadius: '1px',
                                 }} />
                             )}
@@ -282,30 +342,63 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
             )}
 
             {/* Info Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '24px' }}>
-                <InfoItem label="Student"    value={complaint.studentName}                   icon="👤" />
-                <InfoItem label="Enrollment" value={complaint.enrollmentNumber}              icon="🎓" />
-                <InfoItem label="Hostel"     value={complaint.hostel}                        icon="🏠" />
-                <InfoItem label="Room"       value={complaint.roomNumber}                    icon="🚪" />
-                <InfoItem label="Category"   value={complaint.category}                      icon="📂" />
-                <InfoItem label="Issue"      value={complaint.issueType}                     icon="📝" />
-                <InfoItem label="Submitted"  value={formatDate(complaint.createdAt)}         icon="📅" />
+            <div style={{
+                display: 'grid', gridTemplateColumns: '1fr 1fr',
+                gap: '14px', marginBottom: '20px',
+            }}>
+                <InfoItem label="Student" value={complaint.studentName} icon="👤" />
+                <InfoItem label="Enrollment" value={complaint.enrollmentNumber} icon="🎓" />
+                <InfoItem label="Hostel" value={complaint.hostel} icon="🏠" />
+                <InfoItem label="Room" value={complaint.roomNumber} icon="🚪" />
+                <InfoItem label="Category" value={complaint.category} icon="📂" />
+                <InfoItem label="Issue" value={complaint.issueType} icon="📝" />
+                <InfoItem label="Submitted" value={formatDate(complaint.createdAt)} icon="📅" />
                 <InfoItem label="Assigned To" value={complaint.assignedTechnician?.name || 'Not assigned'} icon="👷" />
                 {complaint.resolvedAt && <InfoItem label="Resolved At" value={formatDate(complaint.resolvedAt)} icon="✅" />}
+                {complaint.phoneNumber && (
+                    <div style={{
+                        padding: '12px 14px', borderRadius: '12px',
+                        background: 'var(--surface-variant)',
+                    }}>
+                        <div style={{
+                            fontSize: '0.68rem', color: 'var(--on-surface-dim)',
+                            fontWeight: 700, textTransform: 'uppercase',
+                            letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '5px',
+                        }}>
+                            📞 Phone
+                        </div>
+                        <div style={{
+                            marginTop: '5px', display: 'flex', alignItems: 'center', gap: '8px',
+                        }}>
+                            <span style={{ fontSize: '0.92rem', fontWeight: 600 }}>{complaint.phoneNumber}</span>
+                            <a
+                                href={`tel:${complaint.phoneNumber}`}
+                                className="btn-primary"
+                                style={{
+                                    padding: '4px 12px', fontSize: '0.72rem',
+                                    textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px',
+                                }}
+                            >
+                                📞 Call
+                            </a>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* SLA Banner */}
             <div style={{
-                padding: '16px 22px', borderRadius: '12px', marginBottom: '22px',
-                background: complaint.escalationLevel === 'RED' ? 'rgba(239,68,68,.06)' :
-                    complaint.escalationLevel === 'YELLOW' ? 'rgba(245,158,11,.06)' : 'rgba(16,185,129,.06)',
-                border: `1px solid ${complaint.escalationColor}25`,
+                padding: '14px 18px', borderRadius: '12px', marginBottom: '18px',
+                background: complaint.escalationLevel === 'RED' ? 'rgba(255,92,92,0.05)' :
+                    complaint.escalationLevel === 'YELLOW' ? 'rgba(255,181,71,0.05)' : 'rgba(105,246,184,0.05)',
                 display: 'flex', alignItems: 'center', gap: '12px',
             }}>
                 <EscalationDot level={complaint.escalationLevel} />
                 <div>
-                    <span style={{ fontWeight: 700, color: complaint.escalationColor }}>SLA: {complaint.escalationLevel}</span>
-                    <span style={{ color: '#64748b', marginLeft: '12px', fontSize: '0.85rem' }}>
+                    <span style={{ fontWeight: 700, color: complaint.escalationColor }}>
+                        SLA: {complaint.escalationLevel}
+                    </span>
+                    <span style={{ color: 'var(--on-surface-dim)', marginLeft: '12px', fontSize: '0.84rem' }}>
                         {complaint.escalationLevel === 'GREEN'  && '— Within SLA timeline'}
                         {complaint.escalationLevel === 'YELLOW' && '— Approaching SLA deadline'}
                         {complaint.escalationLevel === 'RED'    && '— SLA breached! Escalated.'}
@@ -316,14 +409,15 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
             {/* Confirm Resolution */}
             {complaint.status === 'RESOLVED_BY_TECHNICIAN' && !complaint.confirmedByStudent && (
                 <div style={{
-                    textAlign: 'center', padding: '24px', background: 'rgba(16,185,129,.04)',
-                    borderRadius: '14px', border: '1px solid rgba(16,185,129,.15)',
+                    textAlign: 'center', padding: '22px',
+                    background: 'rgba(105,246,184,0.03)',
+                    borderRadius: 'var(--radius)',
                 }}>
-                    <p style={{ marginBottom: '18px', color: '#64748b' }}>
+                    <p style={{ marginBottom: '16px', color: 'var(--on-surface-muted)', fontSize: '0.9rem' }}>
                         The technician has resolved your complaint. Please confirm if the issue is fixed.
                     </p>
-                    <button className="btn-primary" onClick={onConfirm} disabled={confirming}
-                        style={{ background: 'linear-gradient(135deg, #10b981, #059669)', boxShadow: '0 4px 20px rgba(16,185,129,.3)' }}>
+                    <button className="btn-success" onClick={onConfirm} disabled={confirming}
+                        style={{ padding: '10px 28px', fontSize: '0.9rem' }}>
                         {confirming ? 'Confirming...' : '✅ Confirm Resolution'}
                     </button>
                 </div>
@@ -332,59 +426,89 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
     );
 }
 
-// ── Compact complaint card for phone-search results ──────────────────────────
+/* ── Phone complaint card ──────────────────────────────────────────── */
 function PhoneComplaintCard({ complaint, formatDate, onTrackById }) {
-    const SLA_COLORS = { GREEN: '#10B981', YELLOW: '#F59E0B', RED: '#EF4444' };
-    const slaColor = SLA_COLORS[complaint.escalationLevel] || '#6B7280';
-
     return (
-        <div className="glass-card" style={{ padding: '22px 26px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+        <div className="glass-card" style={{
+            padding: '20px 24px',
+            borderLeft: complaint.isUrgent ? '3px solid var(--danger)' : undefined,
+        }}>
+            <div style={{
+                display: 'flex', justifyContent: 'space-between',
+                alignItems: 'flex-start', marginBottom: '14px',
+                flexWrap: 'wrap', gap: '10px',
+            }}>
                 <div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, letterSpacing: '2px', color: '#818cf8', marginBottom: '4px' }}>
-                        {complaint.trackingId}
+                    <div style={{
+                        display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px',
+                    }}>
+                        <StatusBadge status={complaint.status} />
+                        <span style={{
+                            fontSize: '0.78rem', color: 'var(--on-surface-dim)',
+                            fontFamily: 'monospace',
+                        }}>
+                            ID: {complaint.trackingId}
+                        </span>
                     </div>
-                    <div style={{ fontSize: '0.82rem', color: '#64748b' }}>{formatDate(complaint.createdAt)}</div>
+                    <div style={{
+                        fontSize: '1.05rem', fontWeight: 700,
+                        color: 'var(--on-surface)',
+                    }}>
+                        {complaint.issueType}
+                    </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: slaColor, boxShadow: `0 0 8px ${slaColor}60` }} title={`SLA: ${complaint.escalationLevel}`} />
-                    <StatusBadge status={complaint.status} />
-                </div>
+                <DaysPendingBadge createdAt={complaint.createdAt} />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '16px' }}>
-                <MiniInfoItem label="Category" value={complaint.category} />
-                <MiniInfoItem label="Issue" value={complaint.issueType} />
-                <MiniInfoItem label="Hostel" value={`${complaint.hostel} · ${complaint.roomNumber}`} />
+            <div style={{
+                display: 'flex', alignItems: 'center', gap: '10px',
+                flexWrap: 'wrap', marginBottom: '14px',
+            }}>
+                <HostelBadge hostel={complaint.hostel} roomNumber={complaint.roomNumber} />
+                <span style={{ fontSize: '0.78rem', color: 'var(--on-surface-muted)' }}>
+                    {complaint.assignedTechnician?.name
+                        ? `👷 ${complaint.assignedTechnician.name}`
+                        : ''}
+                </span>
             </div>
 
-            <button
-                className="btn-secondary"
-                onClick={onTrackById}
-                style={{ width: '100%', fontSize: '0.85rem', padding: '10px' }}
-            >
-                View Full Details →
-            </button>
-        </div>
-    );
-}
-
-function MiniInfoItem({ label, value }) {
-    return (
-        <div>
-            <div style={{ fontSize: '0.68rem', color: '#4b5563', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '3px' }}>{label}</div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{value}</div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+                <button className="btn-secondary" onClick={onTrackById}
+                    style={{ flex: 1, fontSize: '0.84rem', padding: '10px' }}>
+                    View Full Details →
+                </button>
+                {complaint.phoneNumber && (
+                    <a href={`tel:${complaint.phoneNumber}`}
+                        className="btn-primary"
+                        style={{
+                            padding: '10px 16px', fontSize: '0.84rem',
+                            textDecoration: 'none',
+                        }}>
+                        📞 Call
+                    </a>
+                )}
+            </div>
         </div>
     );
 }
 
 function InfoItem({ label, value, icon }) {
     return (
-        <div style={{ padding: '14px 16px', borderRadius: '12px', background: 'rgba(10,14,26,.4)', border: '1px solid rgba(99,102,241,.06)' }}>
-            <div style={{ fontSize: '0.73rem', color: '#4b5563', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <span style={{ fontSize: '0.8rem' }}>{icon}</span> {label}
+        <div style={{
+            padding: '12px 14px', borderRadius: '12px',
+            background: 'var(--surface-variant)',
+        }}>
+            <div style={{
+                fontSize: '0.68rem', color: 'var(--on-surface-dim)',
+                fontWeight: 700, textTransform: 'uppercase',
+                letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '5px',
+            }}>
+                <span style={{ fontSize: '0.75rem' }}>{icon}</span> {label}
             </div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 600, marginTop: '6px' }}>{value}</div>
+            <div style={{
+                fontSize: '0.92rem', fontWeight: 600, marginTop: '5px',
+                color: 'var(--on-surface)',
+            }}>{value}</div>
         </div>
     );
 }

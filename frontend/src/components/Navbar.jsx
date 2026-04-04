@@ -5,6 +5,7 @@ export default function Navbar() {
     const navigate = useNavigate();
     const location = useLocation();
     const [user, setUser] = useState(null);
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
         const stored = localStorage.getItem('user');
@@ -24,61 +25,107 @@ export default function Navbar() {
     return (
         <nav style={{
             position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
-            background: 'linear-gradient(180deg, rgba(10,14,26,.98), rgba(10,14,26,.92))',
-            borderBottom: '1px solid rgba(99,102,241,.08)',
+            background: 'rgba(6, 14, 32, 0.92)',
             backdropFilter: 'blur(24px)',
+            borderBottom: '1px solid rgba(59, 191, 250, 0.06)',
+            height: '72px',
         }}>
-            <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '72px' }}>
+            <div style={{
+                maxWidth: '1400px', margin: '0 auto', padding: '0 24px',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                height: '100%',
+            }}>
                 {/* Logo */}
-                <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <Link to="/" style={{
+                    textDecoration: 'none', display: 'flex',
+                    alignItems: 'center', gap: '14px',
+                }}>
                     <div style={{
-                        width: '42px', height: '42px', borderRadius: '13px',
-                        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                        width: '40px', height: '40px', borderRadius: '12px',
+                        background: 'linear-gradient(135deg, var(--primary), var(--primary-container))',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: '20px', boxShadow: '0 4px 20px rgba(99,102,241,.35)',
-                        transition: 'transform 0.3s, box-shadow 0.3s',
-                    }}>🏠</div>
+                        fontSize: '18px',
+                        boxShadow: '0 4px 16px var(--glow)',
+                    }}>🎓</div>
                     <div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f1f5f9', lineHeight: 1.2, letterSpacing: '-0.3px' }}>HostelTrack</div>
-                        <div style={{ fontSize: '0.68rem', color: '#4b5563', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Complaint System</div>
+                        <div style={{
+                            fontSize: '1.05rem', fontWeight: 800,
+                            color: 'var(--on-surface)', lineHeight: 1.2,
+                            letterSpacing: '-0.3px',
+                            fontFamily: "'Manrope', sans-serif",
+                        }}>
+                            Campus<span style={{ color: 'var(--primary)' }}>Griev</span>
+                        </div>
+                        <div style={{
+                            fontSize: '0.62rem', color: 'var(--on-surface-dim)',
+                            fontWeight: 600, textTransform: 'uppercase',
+                            letterSpacing: '1.5px',
+                        }}>
+                            Grievance System
+                        </div>
                     </div>
                 </Link>
 
+                {/* Mobile toggle */}
+                <button
+                    onClick={() => setMobileOpen(!mobileOpen)}
+                    style={{
+                        display: 'none', background: 'none', border: 'none',
+                        color: 'var(--on-surface)', fontSize: '1.4rem', cursor: 'pointer',
+                    }}
+                    className="mobile-nav-toggle"
+                >
+                    {mobileOpen ? '✕' : '☰'}
+                </button>
+
                 {/* Desktop Nav */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{
+                    display: 'flex', alignItems: 'center', gap: '4px',
+                }}>
                     <NavLink to="/" active={isActive('/')}>📝 Submit</NavLink>
                     <NavLink to="/track" active={isActive('/track')}>🔍 Track</NavLink>
-                    {user?.role === 'TECHNICIAN' && <NavLink to="/technician" active={isActive('/technician')}>⚙️ Dashboard</NavLink>}
-                    {user?.role === 'ADMIN' && <NavLink to="/admin" active={isActive('/admin')}>📊 Dashboard</NavLink>}
+                    {user?.role === 'TECHNICIAN' && (
+                        <NavLink to="/technician" active={isActive('/technician')}>⚙️ Dashboard</NavLink>
+                    )}
+                    {user?.role === 'ADMIN' && (
+                        <NavLink to="/admin" active={isActive('/admin')}>📊 Dashboard</NavLink>
+                    )}
 
                     {user ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '20px' }}>
+                        <div style={{
+                            display: 'flex', alignItems: 'center',
+                            gap: '10px', marginLeft: '16px',
+                        }}>
                             <div style={{
-                                padding: '7px 16px', borderRadius: '20px',
-                                background: 'rgba(99,102,241,.1)', border: '1px solid rgba(99,102,241,.2)',
-                                fontSize: '0.82rem', fontWeight: 700, color: '#818cf8',
+                                padding: '6px 14px', borderRadius: '20px',
+                                background: 'rgba(59,191,250,0.06)',
+                                fontSize: '0.8rem', fontWeight: 700,
+                                color: 'var(--primary)',
                                 display: 'flex', alignItems: 'center', gap: '6px',
                             }}>
                                 <span style={{
-                                    width: '8px', height: '8px', borderRadius: '50%',
-                                    background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,.5)',
+                                    width: '7px', height: '7px', borderRadius: '50%',
+                                    background: 'var(--secondary)',
+                                    boxShadow: '0 0 6px rgba(105,246,184,.5)',
                                     display: 'inline-block',
                                 }} />
                                 {user.name}
                             </div>
-                            <button onClick={handleLogout} style={{
-                                background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)',
-                                color: '#f87171', padding: '8px 18px', borderRadius: '12px',
-                                fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
-                                transition: 'all .3s',
-                            }}
-                                onMouseEnter={(e) => { e.target.style.background = 'rgba(239,68,68,.15)'; e.target.style.transform = 'translateY(-1px)'; }}
-                                onMouseLeave={(e) => { e.target.style.background = 'rgba(239,68,68,.08)'; e.target.style.transform = 'none'; }}
-                            >Logout</button>
+                            <button
+                                onClick={handleLogout}
+                                className="btn-danger"
+                                style={{ padding: '7px 16px', fontSize: '0.82rem' }}
+                            >
+                                Logout
+                            </button>
                         </div>
                     ) : (
-                        <Link to="/login" style={{ textDecoration: 'none', marginLeft: '20px' }}>
-                            <button className="btn-primary" style={{ padding: '10px 24px', fontSize: '0.85rem' }}>Staff Login</button>
+                        <Link to="/login" style={{ textDecoration: 'none', marginLeft: '16px' }}>
+                            <button className="btn-primary" style={{
+                                padding: '9px 22px', fontSize: '0.85rem',
+                            }}>
+                                Staff Login
+                            </button>
                         </Link>
                     )}
                 </div>
@@ -90,11 +137,14 @@ export default function Navbar() {
 function NavLink({ to, active, children }) {
     return (
         <Link to={to} style={{
-            textDecoration: 'none', padding: '9px 18px', borderRadius: '12px',
-            fontSize: '0.88rem', fontWeight: 600, transition: 'all .3s',
-            background: active ? 'rgba(99,102,241,.12)' : 'transparent',
-            color: active ? '#818cf8' : '#64748b',
-            border: active ? '1px solid rgba(99,102,241,.2)' : '1px solid transparent',
+            textDecoration: 'none',
+            padding: '8px 16px',
+            borderRadius: 'var(--radius)',
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            transition: 'all .25s',
+            background: active ? 'rgba(59,191,250,0.08)' : 'transparent',
+            color: active ? 'var(--primary)' : 'var(--on-surface-muted)',
         }}>
             {children}
         </Link>

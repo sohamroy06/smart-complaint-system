@@ -21,6 +21,15 @@ function calculateSLA(createdAt) {
 const getEscalationLevel = calculateSLA;
 
 /**
+ * Calculate number of days pending (integer, floored).
+ */
+function calculateDaysPending(createdAt) {
+    const now = new Date();
+    const diffMs = now - new Date(createdAt);
+    return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+}
+
+/**
  * Get escalation color hex for frontend display.
  * NOTE: Colors are computed here — NOT stored in the DB.
  */
@@ -133,4 +142,43 @@ async function checkAndEscalate() {
     }
 }
 
-module.exports = { calculateSLA, getEscalationLevel, getEscalationColor, checkAndEscalate };
+/**
+ * Auto-close logic:
+ * If status = RESOLVED_BY_TECHNICIAN, confirmedByStudent = false, and 3+ days
+ * have passed since resolvedAt → automatically confirm the complaint.
+ */
+async function autoCloseResolved() {
+    try {
+        const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+
+        const staleResolved = await prisma.complaint.findMany({
+            where: {
+                status: 'RESOLVED_BY_TECHNICIAN',
+                confirmedByStudent: false,
+                resolvedAt: {
+                    not: null,
+                    lte: threeDaysAgo,
+                },
+            },
+        });
+
+        for (const complaint of staleResolved) {
+            await prisma.complaint.update({
+                where: { id: complaint.id },
+                data: {
+                    status: 'CONFIRMED_BY_STUDENT',
+                    confirmedByStudent: true,
+                },
+            });
+            console.log(`🔄 Auto-closed complaint ${complaint.trackingId} (3 days without student confirmation)`);
+        }
+
+        if (staleResolved.length > 0) {
+            console.log(`✅ Auto-closed ${staleResolved.length} complaint(s).`);
+        }
+    } catch (err) {
+        console.error('Auto-close check error:', err.message);
+    }
+}
+
+module.exports = { calculateSLA, calculateDaysPending, getEscalationLevel, getEscalationColor, checkAndEscalate, autoCloseResolved };

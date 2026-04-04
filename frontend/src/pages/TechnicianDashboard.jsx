@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import api from '../api.js';
 import { StatusBadge, EscalationDot, getRowClass } from '../components/StatusBadge.jsx';
+import DaysPendingBadge from '../components/DaysPendingBadge.jsx';
+import DashboardCard from '../components/DashboardCard.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED_BY_TECHNICIAN', 'CONFIRMED_BY_STUDENT'];
 
@@ -42,139 +46,176 @@ export default function TechnicianDashboard() {
         pending: complaints.filter(c => c.status === 'PENDING').length,
         inProgress: complaints.filter(c => c.status === 'IN_PROGRESS').length,
         escalated: complaints.filter(c => c.status === 'ESCALATED').length,
+        urgent: complaints.filter(c => c.isUrgent).length,
     };
 
     const formatDate = (d) => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
     return (
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 24px' }}>
-            {/* Header */}
-            <div className="animate-fadeInUp" style={{ marginBottom: '36px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '10px' }}>
+        <div style={{ display: 'flex', minHeight: 'calc(100vh - 72px)' }}>
+            {/* Sidebar */}
+            <aside style={{
+                width: '240px', background: 'var(--surface-variant)',
+                padding: '28px 0', flexShrink: 0,
+                borderRight: '1px solid var(--border)',
+            }}>
+                <div style={{ padding: '0 24px', marginBottom: '32px' }}>
                     <div style={{
-                        width: '52px', height: '52px', borderRadius: '16px',
-                        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: '24px', boxShadow: '0 8px 24px rgba(99,102,241,.3)',
-                    }}>⚙️</div>
-                    <div>
-                        <h1 style={{ fontSize: '1.9rem', fontWeight: 900, marginBottom: '4px' }}>
-                            Welcome, {user.name} 👋
-                        </h1>
-                        <p style={{ color: '#64748b', fontSize: '0.9rem' }}>
-                            Technician Dashboard — <span style={{ color: '#818cf8', fontWeight: 600 }}>{user.category_specialization}</span> specialist
-                        </p>
+                        fontSize: '1.1rem', fontWeight: 800,
+                        color: 'var(--primary)',
+                        fontFamily: "'Manrope', sans-serif",
+                    }}>
+                        Tech Operations
+                    </div>
+                    <div style={{
+                        fontSize: '0.72rem', color: 'var(--on-surface-dim)',
+                        fontWeight: 600, textTransform: 'uppercase',
+                        letterSpacing: '1.5px', marginTop: '4px',
+                    }}>
+                        {user.category_specialization}
                     </div>
                 </div>
-            </div>
 
-            {/* Stats */}
-            <div className="animate-fadeInUp" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '32px' }}>
-                <StatCard label="Total Assigned" value={counts.total} color="#818cf8" icon="📋" />
-                <StatCard label="Pending" value={counts.pending} color="#fbbf24" icon="⏳" />
-                <StatCard label="In Progress" value={counts.inProgress} color="#38bdf8" icon="🔨" />
-                <StatCard label="Escalated" value={counts.escalated} color="#f87171" icon="⚠️" />
-            </div>
-
-            {/* Filters */}
-            <div className="animate-fadeInUp" style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
-                {STATUS_FILTERS.map((s) => (
-                    <button key={s} onClick={() => setFilter(s)}
-                        style={{
-                            padding: '9px 20px', borderRadius: '12px', border: 'none', cursor: 'pointer',
-                            fontSize: '0.84rem', fontWeight: 600, transition: 'all .3s',
-                            background: filter === s ? 'rgba(99,102,241,.15)' : 'rgba(21,27,46,.6)',
-                            color: filter === s ? '#818cf8' : '#64748b',
-                            borderWidth: '1px', borderStyle: 'solid',
-                            borderColor: filter === s ? 'rgba(99,102,241,.3)' : 'rgba(99,102,241,.08)',
-                        }}>
-                        {s === 'ALL' ? 'All' : s.replace(/_/g, ' ')}
+                <nav style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <button className="sidebar-link active">
+                        📋 Issue Queue
                     </button>
-                ))}
-            </div>
+                </nav>
+            </aside>
 
-            {/* Table */}
-            <div className="glass-card animate-fadeInUp" style={{ padding: '0', overflow: 'auto' }}>
-                {loading ? (
-                    <div style={{ padding: '48px', textAlign: 'center', color: '#94a3b8' }}>Loading...</div>
-                ) : complaints.length === 0 ? (
-                    <div style={{ padding: '60px', textAlign: 'center' }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📭</div>
-                        <div style={{ color: '#64748b' }}>No complaints found for this filter.</div>
+            {/* Main content */}
+            <div style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
+                {/* Header */}
+                <div className="animate-fadeInUp" style={{ marginBottom: '28px' }}>
+                    <div style={{
+                        fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
+                        letterSpacing: '2px', color: 'var(--primary)', marginBottom: '8px',
+                    }}>
+                        SYSTEM OF RECORD
                     </div>
-                ) : (
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th>SLA</th>
-                                <th>Tracking ID</th>
-                                <th>Student</th>
-                                <th>Hostel / Room</th>
-                                <th>Issue</th>
-                                <th>Status</th>
-                                <th>Submitted</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {complaints.map((c) => (
-                                <tr key={c.id} className={getRowClass(c.escalationLevel)}>
-                                    <td><EscalationDot level={c.escalationLevel} /></td>
-                                    <td style={{ fontFamily: 'monospace', fontWeight: 700, color: '#818cf8', fontSize: '0.88rem' }}>{c.trackingId}</td>
-                                    <td>
-                                        <div style={{ fontWeight: 600 }}>{c.studentName}</div>
-                                        <div style={{ fontSize: '0.78rem', color: '#4b5563' }}>{c.enrollmentNumber}</div>
-                                    </td>
-                                    <td>{c.hostel} / {c.roomNumber}</td>
-                                    <td>
-                                        <div style={{ fontSize: '0.78rem', color: '#4b5563' }}>{c.category}</div>
-                                        <div style={{ fontWeight: 500 }}>{c.issueType}</div>
-                                    </td>
-                                    <td><StatusBadge status={c.status} /></td>
-                                    <td style={{ fontSize: '0.85rem', color: '#64748b' }}>{formatDate(c.createdAt)}</td>
-                                    <td>
-                                        <div style={{ display: 'flex', gap: '6px' }}>
-                                            {(c.status === 'PENDING' || c.status === 'ESCALATED') && (
-                                                <button onClick={() => updateStatus(c.id, 'IN_PROGRESS')}
-                                                    disabled={updating === c.id}
-                                                    style={{
-                                                        padding: '7px 16px', borderRadius: '10px', border: 'none',
-                                                        background: 'rgba(14,165,233,.12)', color: '#38bdf8',
-                                                        fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
-                                                        transition: 'all .25s',
-                                                    }}>▶ Start</button>
-                                            )}
-                                            {c.status === 'IN_PROGRESS' && (
-                                                <button onClick={() => updateStatus(c.id, 'RESOLVED_BY_TECHNICIAN')}
-                                                    disabled={updating === c.id}
-                                                    style={{
-                                                        padding: '7px 16px', borderRadius: '10px', border: 'none',
-                                                        background: 'rgba(16,185,129,.12)', color: '#34d399',
-                                                        fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer',
-                                                        transition: 'all .25s',
-                                                    }}>✓ Resolve</button>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
-            </div>
-        </div>
-    );
-}
-
-function StatCard({ label, value, color, icon }) {
-    return (
-        <div className="stat-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px' }}>{label}</div>
-                    <div style={{ fontSize: '2.2rem', fontWeight: 900, color, marginTop: '8px' }}>{value}</div>
+                    <h1 className="font-display" style={{
+                        fontSize: '2rem', fontWeight: 800, marginBottom: '8px',
+                    }}>
+                        Active Issue Queue
+                    </h1>
+                    <p style={{ color: 'var(--on-surface-muted)', fontSize: '0.9rem' }}>
+                        Welcome, {user.name} 👋 — Manage assigned technical tasks and maintenance requests.
+                    </p>
                 </div>
-                <span style={{ fontSize: '1.6rem', opacity: 0.7 }}>{icon}</span>
+
+                {/* Stats */}
+                <div className="animate-fadeInUp" style={{
+                    display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+                    gap: '14px', marginBottom: '28px',
+                }}>
+                    <DashboardCard label="Total Assigned" value={counts.total} icon="📋" variant="primary" />
+                    <DashboardCard label="Pending" value={counts.pending} icon="⏳" variant="warning" />
+                    <DashboardCard label="In Progress" value={counts.inProgress} icon="🔨" variant="primary" />
+                    <DashboardCard label="High Priority" value={counts.escalated + counts.urgent} icon="❗" variant="danger" />
+                </div>
+
+                {/* Filters */}
+                <div className="animate-fadeInUp" style={{
+                    display: 'flex', gap: '6px', marginBottom: '22px', flexWrap: 'wrap',
+                }}>
+                    {STATUS_FILTERS.map((s) => (
+                        <button key={s} onClick={() => setFilter(s)} style={{
+                            padding: '8px 18px', borderRadius: 'var(--radius)',
+                            border: 'none', cursor: 'pointer',
+                            fontSize: '0.82rem', fontWeight: 600,
+                            transition: 'all .25s',
+                            fontFamily: "'Inter', sans-serif",
+                            background: filter === s ? 'rgba(59,191,250,0.1)' : 'var(--surface-container)',
+                            color: filter === s ? 'var(--primary)' : 'var(--on-surface-dim)',
+                        }}>
+                            {s === 'ALL' ? 'All' : s.replace(/_/g, ' ')}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Complaints list */}
+                <div className="animate-fadeInUp">
+                    {loading ? (
+                        <LoadingSpinner message="Loading complaints..." />
+                    ) : complaints.length === 0 ? (
+                        <EmptyState icon="📭" title="No complaints found"
+                            message="No complaints match this filter." />
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {complaints.map((c) => (
+                                <div key={c.id} className="glass-card" style={{
+                                    padding: '20px 24px',
+                                    borderLeft: c.isUrgent ? '3px solid var(--danger)' : `3px solid ${c.escalationColor}`,
+                                    background: c.isUrgent ? 'rgba(255,92,92,0.03)' : undefined,
+                                }}>
+                                    <div style={{
+                                        display: 'flex', alignItems: 'flex-start',
+                                        justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px',
+                                    }}>
+                                        <div style={{ flex: 1, minWidth: '200px' }}>
+                                            <div style={{
+                                                display: 'flex', alignItems: 'center',
+                                                gap: '8px', marginBottom: '6px', flexWrap: 'wrap',
+                                            }}>
+                                                <StatusBadge status={c.status} isUrgent={c.isUrgent} />
+                                                <span style={{
+                                                    fontSize: '0.78rem', color: 'var(--on-surface-dim)',
+                                                    fontFamily: 'monospace',
+                                                }}>
+                                                    TICKET {c.trackingId}
+                                                </span>
+                                            </div>
+                                            <div style={{
+                                                fontSize: '1.05rem', fontWeight: 700,
+                                                marginBottom: '4px',
+                                            }}>
+                                                {c.issueType}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '0.82rem', color: 'var(--on-surface-muted)',
+                                                display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap',
+                                            }}>
+                                                <span>👤 {c.studentName}</span>
+                                                <span>🏠 {c.hostel} · {c.roomNumber}</span>
+                                                {c.phoneNumber && (
+                                                    <a href={`tel:${c.phoneNumber}`} style={{
+                                                        color: 'var(--primary)', textDecoration: 'none',
+                                                        fontSize: '0.78rem', fontWeight: 600,
+                                                    }}>
+                                                        📞 Call
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div style={{
+                                            display: 'flex', alignItems: 'center', gap: '10px',
+                                        }}>
+                                            <DaysPendingBadge createdAt={c.createdAt} />
+                                            <div style={{ display: 'flex', gap: '6px' }}>
+                                                {(c.status === 'PENDING' || c.status === 'ESCALATED') && (
+                                                    <button onClick={() => updateStatus(c.id, 'IN_PROGRESS')}
+                                                        disabled={updating === c.id}
+                                                        className="btn-primary"
+                                                        style={{ padding: '7px 16px', fontSize: '0.78rem' }}>
+                                                        ▶ Start
+                                                    </button>
+                                                )}
+                                                {c.status === 'IN_PROGRESS' && (
+                                                    <button onClick={() => updateStatus(c.id, 'RESOLVED_BY_TECHNICIAN')}
+                                                        disabled={updating === c.id}
+                                                        className="btn-success"
+                                                        style={{ padding: '7px 16px', fontSize: '0.78rem' }}>
+                                                        ✓ Resolve
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

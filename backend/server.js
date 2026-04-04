@@ -8,8 +8,8 @@ const authRoutes = require('./routes/auth');
 const complaintRoutes = require('./routes/complaints');
 const technicianRoutes = require('./routes/technician');
 const adminRoutes = require('./routes/admin');
-const studentRoutes = require('./routes/student');          // [NEW] Student verification
-const { checkAndEscalate } = require('./utils/escalation');
+const studentRoutes = require('./routes/student');
+const { checkAndEscalate, autoCloseResolved } = require('./utils/escalation');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,24 +23,28 @@ app.use('/api/auth', authRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/technician', technicianRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/students', studentRoutes);               // [NEW]
+app.use('/api/students', studentRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Run escalation check every 30 minutes
-setInterval(checkAndEscalate, 30 * 60 * 1000);
+// Run escalation check + auto-close every 30 minutes
+setInterval(async () => {
+    await checkAndEscalate();
+    await autoCloseResolved();
+}, 30 * 60 * 1000);
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
-  res.status(500).json({ error: 'Internal server error' });
+    console.error('Unhandled error:', err);
+    res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  // Run initial escalation check on startup
-  checkAndEscalate().catch(console.error);
+    console.log(`🚀 Campus Grievance Management System — server running on http://localhost:${PORT}`);
+    // Run initial checks on startup
+    checkAndEscalate().catch(console.error);
+    autoCloseResolved().catch(console.error);
 });

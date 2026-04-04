@@ -60,6 +60,7 @@ model Complaint {
   status               Status          @default(PENDING)
   priorityScore        Int             @default(0)
   confirmedByStudent   Boolean         @default(false)
+  isUrgent             Boolean         @default(false)
   assignedTechnicianId String?
   assignedTechnician   User?           @relation("TechnicianComplaints", fields: [assignedTechnicianId], references: [id])
   createdAt            DateTime        @default(now())

@@ -18,7 +18,7 @@ async function main() {
     const admin = await prisma.user.create({
         data: {
             name: 'Admin User',
-            email: 'admin@hostel.com',
+            email: 'admin@campus.com',
             password: hashedPassword,
             role: 'ADMIN',
         },
@@ -26,9 +26,9 @@ async function main() {
     console.log(`✅ Admin created: ${admin.email}`);
 
     const technicians = [
-        { name: 'Rajesh Kumar', email: 'rajesh@hostel.com', category: 'ELECTRICITY' },
-        { name: 'Sunil Sharma', email: 'sunil@hostel.com',  category: 'PLUMBING'   },
-        { name: 'Amit Verma',   email: 'amit@hostel.com',   category: 'GENERAL'    },
+        { name: 'Rajesh Kumar', email: 'rajesh@campus.com', category: 'ELECTRICITY' },
+        { name: 'Sunil Sharma', email: 'sunil@campus.com',  category: 'PLUMBING'   },
+        { name: 'Amit Verma',   email: 'amit@campus.com',   category: 'GENERAL'    },
     ];
 
     for (const tech of technicians) {
@@ -46,11 +46,11 @@ async function main() {
 
     // ── Students ───────────────────────────────────────────────────────────
     const students = [
-        { enrollmentNumber: 'ENR001', name: 'Soham Roy',     hostel: 'Hostel A', roomNumber: 'A-101', phoneNumber: '9876543210' },
-        { enrollmentNumber: 'ENR002', name: 'Priya Sharma',  hostel: 'Hostel B', roomNumber: 'B-205', phoneNumber: '9876543211' },
-        { enrollmentNumber: 'ENR003', name: 'Arjun Mehta',   hostel: 'Hostel C', roomNumber: 'C-310', phoneNumber: '9876543212' },
-        { enrollmentNumber: 'ENR004', name: 'Neha Singh',    hostel: 'Hostel A', roomNumber: 'A-402', phoneNumber: '9876543213' },
-        { enrollmentNumber: 'ENR005', name: 'Rahul Joshi',   hostel: 'Hostel D', roomNumber: 'D-501', phoneNumber: '9876543214' },
+        { enrollmentNumber: 'ENR001', name: 'Soham Roy',     hostel: 'Punjab House',    roomNumber: 'PH-101', phoneNumber: '9876543210' },
+        { enrollmentNumber: 'ENR002', name: 'Priya Sharma',  hostel: 'UP House',        roomNumber: 'UH-205', phoneNumber: '9876543211' },
+        { enrollmentNumber: 'ENR003', name: 'Arjun Mehta',   hostel: 'Rajasthan House', roomNumber: 'RH-310', phoneNumber: '9876543212' },
+        { enrollmentNumber: 'ENR004', name: 'Neha Singh',    hostel: 'Punjab House',    roomNumber: 'PH-402', phoneNumber: '9876543213' },
+        { enrollmentNumber: 'ENR005', name: 'Rahul Joshi',   hostel: 'Nepal House',     roomNumber: 'NH-501', phoneNumber: '9876543214' },
     ];
 
     for (const student of students) {
@@ -60,14 +60,16 @@ async function main() {
 
     console.log('\n🎉 Seed data complete!');
     console.log('\n📋 Login credentials:');
-    console.log('   Admin:      admin@hostel.com / password123');
-    console.log('   Technician: rajesh@hostel.com / password123 (Electricity)');
-    console.log('   Technician: sunil@hostel.com / password123 (Plumbing)');
-    console.log('   Technician: amit@hostel.com / password123 (General)');
+    console.log('   Admin:      admin@campus.com / password123');
+    console.log('   Technician: rajesh@campus.com / password123 (Electricity)');
+    console.log('   Technician: sunil@campus.com / password123 (Plumbing)');
+    console.log('   Technician: amit@campus.com / password123 (General)');
     console.log('\n📚 Student enrollment numbers:');
-    console.log('   ENR001 — Soham Roy     (Hostel A / A-101) — 9876543210');
-    console.log('   ENR002 — Priya Sharma  (Hostel B / B-205) — 9876543211');
-    console.log('   ENR003 — Arjun Mehta   (Hostel C / C-310) — 9876543212');
+    console.log('   ENR001 — Soham Roy     (Punjab House / PH-101) — 9876543210');
+    console.log('   ENR002 — Priya Sharma  (UP House / UH-205)     — 9876543211');
+    console.log('   ENR003 — Arjun Mehta   (Rajasthan House / RH-310) — 9876543212');
+    console.log('   ENR004 — Neha Singh    (Punjab House / PH-402) — 9876543213');
+    console.log('   ENR005 — Rahul Joshi   (Nepal House / NH-501)  — 9876543214');
 }
 
 main()

@@ -13,22 +13,46 @@ const getAllComplaints = async (req, res) => {
         if (category) where.category = category;
         if (escalated === 'true') where.status = 'ESCALATED';
 
-        const complaints = await prisma.complaint.findMany({
-            where,
-            orderBy: { createdAt: 'desc' },
-            include: {
-                assignedTechnician: {
-                    select: { id: true, name: true, email: true },
+        // Check if isUrgent column exists by trying with it first
+        let complaints;
+        try {
+            complaints = await prisma.complaint.findMany({
+                where,
+                orderBy: [
+                    { isUrgent: 'desc' },
+                    { createdAt: 'desc' },
+                ],
+                include: {
+                    assignedTechnician: {
+                        select: { id: true, name: true, email: true },
+                    },
+                    escalationLogs: {
+                        orderBy: { createdAt: 'desc' },
+                        take: 1,
+                    },
                 },
-                escalationLogs: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 1,
+            });
+        } catch (orderErr) {
+            // Fallback if isUrgent column doesn't exist yet (migration not run)
+            console.warn('isUrgent column not found, falling back to createdAt sort.');
+            complaints = await prisma.complaint.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    assignedTechnician: {
+                        select: { id: true, name: true, email: true },
+                    },
+                    escalationLogs: {
+                        orderBy: { createdAt: 'desc' },
+                        take: 1,
+                    },
                 },
-            },
-        });
+            });
+        }
 
         const enriched = complaints.map((c) => ({
             ...c,
+            isUrgent: c.isUrgent || false,
             escalationLevel: getEscalationLevel(c.createdAt),
             escalationColor: getEscalationColor(getEscalationLevel(c.createdAt)),
         }));
@@ -72,11 +96,47 @@ const assignTechnician = async (req, res) => {
     }
 };
 
+// Toggle urgent status on a complaint
+const toggleUrgent = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const complaint = await prisma.complaint.findUnique({ where: { id } });
+        if (!complaint) {
+            return res.status(404).json({ error: 'Complaint not found.' });
+        }
+
+        const currentUrgent = complaint.isUrgent || false;
+        const updated = await prisma.complaint.update({
+            where: { id },
+            data: { isUrgent: !currentUrgent },
+        });
+
+        res.json({
+            message: updated.isUrgent ? 'Complaint marked as urgent.' : 'Urgent flag removed.',
+            complaint: updated,
+        });
+    } catch (err) {
+        console.error('Toggle urgent error:', err);
+        res.status(500).json({ error: 'Failed to toggle urgent status. Have you run the database migration?' });
+    }
+};
+
 // Get analytics data
 const getAnalytics = async (req, res) => {
     try {
         // Total complaints
         const totalComplaints = await prisma.complaint.count();
+
+        // Urgent complaints count — graceful fallback
+        let urgentCount = 0;
+        try {
+            urgentCount = await prisma.complaint.count({
+                where: { isUrgent: true, status: { notIn: ['CONFIRMED_BY_STUDENT'] } },
+            });
+        } catch (e) {
+            // isUrgent column may not exist if migration hasn't been run
+        }
 
         // Complaints by status
         const byStatus = await prisma.complaint.groupBy({
@@ -183,6 +243,7 @@ const getAnalytics = async (req, res) => {
 
         res.json({
             totalComplaints,
+            urgentCount,
             byStatus: byStatus.map((s) => ({ status: s.status, count: s._count.id })),
             byCategory: byCategory.map((c) => ({ category: c.category, count: c._count.id })),
             avgResolutionTimeHours: avgResolutionTime,
@@ -196,4 +257,18 @@ const getAnalytics = async (req, res) => {
     }
 };
 
-module.exports = { getAllComplaints, assignTechnician, getAnalytics };
+// Get all technicians (for assignment dropdowns)
+const getTechnicians = async (req, res) => {
+    try {
+        const technicians = await prisma.user.findMany({
+            where: { role: 'TECHNICIAN' },
+            select: { id: true, name: true, email: true, category_specialization: true },
+        });
+        res.json(technicians);
+    } catch (err) {
+        console.error('Get technicians error:', err);
+        res.status(500).json({ error: 'Failed to fetch technicians.' });
+    }
+};
+
+module.exports = { getAllComplaints, assignTechnician, getAnalytics, toggleUrgent, getTechnicians };

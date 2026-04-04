@@ -23,9 +23,9 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 export default function App() {
     return (
-        <div style={{ minHeight: '100vh' }}>
+        <div style={{ minHeight: '100vh', background: 'var(--surface)' }}>
             <Navbar />
-            <main style={{ paddingTop: '80px' }}>
+            <main style={{ paddingTop: '72px' }}>
                 <Routes>
                     <Route path="/" element={<StudentPortal />} />
                     <Route path="/track" element={<TrackComplaint />} />

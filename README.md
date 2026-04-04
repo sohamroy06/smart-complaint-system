@@ -1,11 +1,11 @@
-# 🏠 Smart Hostel Complaint & Issue Tracking System
+# 🎓 Campus Grievance Management System
 
-A full-stack web application for hostel complaint management. Students submit maintenance complaints (no login), while technicians and admins manage them through authenticated dashboards.
+A full-stack web application for campus hostel complaint management. Students submit maintenance complaints (no login required), while technicians and admins manage them through authenticated dashboards with SLA-based escalation and real-time analytics.
 
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
+|-------|-----------:|
 | Frontend | React (Vite), Tailwind CSS v4, React Router, Axios, Recharts |
 | Backend | Node.js, Express.js, Prisma ORM |
 | Database | PostgreSQL (Supabase compatible) |
@@ -13,11 +13,22 @@ A full-stack web application for hostel complaint management. Students submit ma
 
 ## Features
 
-- **Student Portal** — Multi-step complaint submission (Category → Issue → Details) with auto-generated tracking ID
-- **Complaint Tracking** — Public tracking by ID with SLA color indicators + resolution confirmation
-- **Technician Dashboard** — View/filter assigned complaints, update status (Start → Resolve)
-- **Admin Dashboard** — All complaints, analytics charts (by category, status, daily trend, technician performance), SLA breach monitoring
+- **Student Portal** — Multi-step complaint submission (Category → Issue → Verify) with enrollment verification and auto-generated tracking ID
+- **Complaint Tracking** — Track by ID or phone number with SLA color indicators, days-pending badges, and resolution confirmation
+- **Technician Dashboard** — Sidebar layout with issue queue, status updates (Start → Resolve), days pending, click-to-call
+- **Admin Dashboard** — All complaints view, analytics charts (by category, status, daily trend, technician performance), urgent marking, SLA breach monitoring
 - **SLA Escalation** — Auto-escalation (Green → Yellow → Red) based on complaint age; auto-marks ESCALATED after 3 days
+- **Auto-Close** — Complaints resolved but unconfirmed by student for 3+ days are automatically closed
+- **Urgent Complaints** — Admins can mark complaints as urgent for priority handling
+
+## Hostel Houses
+
+| House | Code |
+|-------|------|
+| Punjab House | PH |
+| UP House | UH |
+| Rajasthan House | RH |
+| Nepal House | NH |
 
 ## Folder Structure
 
@@ -32,12 +43,13 @@ A full-stack web application for hostel complaint management. Students submit ma
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/   # Navbar, StatusBadge
+│   │   ├── components/   # Navbar, StatusBadge, DaysPendingBadge, HostelBadge, ComplaintCard, etc.
 │   │   ├── pages/        # StudentPortal, TrackComplaint, Login, TechnicianDashboard, AdminDashboard
 │   │   ├── App.jsx
 │   │   ├── api.js        # Axios instance
-│   │   └── index.css     # Design system
+│   │   └── index.css     # Kinetic Obsidian design system
 │   └── vite.config.js
+├── DEPLOYMENT.md
 └── README.md
 ```
 
@@ -102,10 +114,20 @@ npm run dev
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@hostel.com | password123 |
-| Technician (Electricity) | rajesh@hostel.com | password123 |
-| Technician (Plumbing) | sunil@hostel.com | password123 |
-| Technician (General) | amit@hostel.com | password123 |
+| Admin | admin@campus.com | password123 |
+| Technician (Electricity) | rajesh@campus.com | password123 |
+| Technician (Plumbing) | sunil@campus.com | password123 |
+| Technician (General) | amit@campus.com | password123 |
+
+## Student Enrollment Numbers
+
+| Enrollment | Name | Hostel |
+|------------|------|--------|
+| ENR001 | Soham Roy | Punjab House / PH-101 |
+| ENR002 | Priya Sharma | UP House / UH-205 |
+| ENR003 | Arjun Mehta | Rajasthan House / RH-310 |
+| ENR004 | Neha Singh | Punjab House / PH-402 |
+| ENR005 | Rahul Joshi | Nepal House / NH-501 |
 
 ## API Endpoints
 
@@ -113,20 +135,26 @@ npm run dev
 |--------|----------|------|-------------|
 | POST | `/api/complaints` | — | Submit complaint |
 | GET | `/api/complaints/track/:trackingId` | — | Track complaint |
+| GET | `/api/complaints/phone/:phoneNumber` | — | Track by phone |
 | POST | `/api/complaints/:id/confirm` | — | Confirm resolution |
 | POST | `/api/auth/login` | — | Staff login |
+| GET | `/api/students/:enrollmentNumber` | — | Lookup student |
 | GET | `/api/technician/complaints` | JWT | Technician's complaints |
 | PATCH | `/api/technician/complaints/:id` | JWT | Update status |
 | GET | `/api/admin/complaints` | JWT | All complaints |
 | GET | `/api/admin/analytics` | JWT | Analytics data |
+| GET | `/api/admin/technicians` | JWT | List technicians |
 | PATCH | `/api/admin/assign/:complaintId` | JWT | Assign technician |
+| PATCH | `/api/admin/complaints/:id/urgent` | JWT | Toggle urgent |
+| GET | `/api/health` | — | Health check |
 
 ## Complaint Status Lifecycle
 
 ```
 PENDING → IN_PROGRESS → RESOLVED_BY_TECHNICIAN → CONFIRMED_BY_STUDENT
-                ↓
-            ESCALATED (auto after 3 days)
+                ↓                      ↓
+            ESCALATED            AUTO-CLOSED (3 days)
+         (auto after 3 days)
 ```
 
 ## SLA Color Coding
