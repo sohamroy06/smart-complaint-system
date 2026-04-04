@@ -132,10 +132,10 @@ Open **http://localhost:5173** in your browser to use the application.
 
 | Role                     | Email               | Password      |
 | ------------------------ | ------------------- | ------------- |
-| Admin                    | admin@hostel.com    | password123   |
-| Technician (Electricity) | rajesh@hostel.com  | password123   |
-| Technician (Plumbing)    | sunil@hostel.com   | password123   |
-| Technician (General)     | amit@hostel.com    | password123   |
+| Admin                    | admin@campus.com    | password123   |
+| Technician (Electricity) | rajesh@campus.com  | password123   |
+| Technician (Plumbing)    | sunil@campus.com   | password123   |
+| Technician (General)     | amit@campus.com    | password123   |
 
 > **Note:** Students do **not** need to log in — they can submit and track complaints directly.
 
