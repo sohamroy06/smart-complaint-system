@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Resolution Architect | Student Support</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#38BDF8", // Neon Blue accent from design system
+              "background": "#0F172A", // Deep Obsidian dark background
+              "surface": "#1E293B", // Darker slate surface
+              "surface-variant": "rgba(30, 41, 59, 0.7)", // Glass base
+              "on-surface": "#F8FAFC",
+              "on-surface-variant": "#94A3B8",
+              "neon-green": "#4ADE80",
+              "neon-yellow": "#FACC15",
+              "neon-red": "#F87171",
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Manrope"], // Matching design system font choice
+              "label": ["Manrope"]
+            },
+            borderRadius: {
+              "DEFAULT": "0.5rem",
+              "lg": "0.5rem", // ROUND_EIGHT from design system
+              "xl": "1rem",
+              "full": "9999px"
+            },
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      body { 
+        font-family: 'Manrope', sans-serif; 
+        background-color: #0F172A;
+      }
+      .glass {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .neon-glow-primary {
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+      }
+      .neon-border-red { border-left: 4px solid #F87171; box-shadow: inset 4px 0 10px -5px rgba(248, 113, 113, 0.5); }
+      .neon-border-yellow { border-left: 4px solid #FACC15; box-shadow: inset 4px 0 10px -5px rgba(250, 204, 21, 0.5); }
+      .neon-border-green { border-left: 4px solid #4ADE80; box-shadow: inset 4px 0 10px -5px rgba(74, 222, 128, 0.5); }
+    </style>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary/30">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 glass border-b border-white/5 flex justify-between items-center h-16 px-8 max-w-full">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-white">Resolution <span class="text-primary">Architect</span></span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-primary font-bold border-b-2 border-primary text-sm font-medium" href="#">My Issues</a>
+<a class="text-on-surface-variant hover:text-white text-sm font-medium transition-colors" href="#">Hostel Rules</a>
+<a class="text-on-surface-variant hover:text-white text-sm font-medium transition-colors" href="#">Amenities</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary text-background px-5 py-2 rounded-lg text-sm font-extrabold shadow-lg neon-glow-primary hover:brightness-110 transition-all active:scale-95">
+                New Report
+            </button>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-white transition-colors">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-white transition-colors">account_circle</span>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-12 px-6 lg:px-12 max-w-7xl mx-auto">
+<!-- Hero Section & Search -->
+<section class="mb-12">
+<div class="mb-8">
+<h1 class="text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-2">Track Your <span class="text-primary">Resolution</span></h1>
+<p class="text-on-surface-variant text-lg max-w-2xl">Enter your registered mobile number to view the status of your reported hostel issues.</p>
+</div>
+<div class="glass p-6 lg:p-10 rounded-xl relative overflow-hidden">
+<!-- Background decorative shape -->
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+<div class="relative z-10 max-w-xl">
+<label class="block text-[10px] font-extrabold uppercase tracking-[0.2em] text-on-surface-variant mb-3" for="phone-search">Mobile Number</label>
+<div class="flex gap-3">
+<div class="relative flex-grow">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary/60">call</span>
+<input class="w-full pl-12 pr-4 py-4 bg-background/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary/50 text-white placeholder:text-on-surface-variant/40 transition-all outline-none" id="phone-search" placeholder="+91 98765 43210" type="tel"/>
+</div>
+<button class="bg-surface border border-white/10 text-white px-8 py-4 rounded-lg font-bold hover:bg-primary hover:text-background transition-all">
+                            Search
+                        </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Complaint List Section -->
+<section>
+<div class="flex items-end justify-between mb-8">
+<div>
+<h2 class="text-2xl font-bold text-white">Active Complaints</h2>
+<p class="text-on-surface-variant text-sm mt-1">Found 3 records associated with this number</p>
+</div>
+<div class="hidden md:flex gap-4">
+<div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-neon-green shadow-[0_0_8px_#4ADE80]"></span> 0-1 Days
+</div>
+<div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-neon-yellow shadow-[0_0_8px_#FACC15]"></span> 2 Days
+</div>
+<div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-neon-red shadow-[0_0_8px_#F87171]"></span> 3+ Days
+</div>
+</div>
+</div>
+<!-- Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Card 1: Urgent/Red -->
+<div class="lg:col-span-2 glass neon-border-red p-8 rounded-xl relative group">
+<div class="flex flex-col md:flex-row justify-between gap-6">
+<div class="flex-grow">
+<div class="flex items-center gap-3 mb-4">
+<span class="bg-neon-red/20 text-neon-red border border-neon-red/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest">Escalated</span>
+<span class="text-on-surface-variant text-xs font-medium">ID: #RA-8821</span>
+</div>
+<h3 class="text-2xl font-bold text-white mb-2">Central HVAC Failure - Block B</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6 max-w-lg">The air conditioning in the entire east wing of Block B has been non-functional since Tuesday evening. Multiple rooms affected.</p>
+<div class="flex flex-wrap gap-8 items-center">
+<div class="flex items-center gap-3">
+<img alt="Vikram Singh" class="w-10 h-10 rounded-full object-cover border border-white/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-LX5y4Z6qxUjaSnuyY9oDJ_rh9WesHDqUy9_uAw_BjPDz1Y5yiEDgVNWJKG2MfG0cUZ25xr6ossaiGMj4tuWxfZqXaCNcwmlLMz97lor8To-yTxFfszqz-JJ6jBGYvsEK_xvEiO7j5nTYqkYJ_1obB9_0GTpIS75sRTN9HITL5c0Tz7TDjjljgonYZFi9lITu5uI8fTRG2wSXGEfq3Ex5NNCTgYvQMcqTeDsnII1WkBne8ipMpghrtbBegwCxy4hq7KmIv7K_7yQ"/>
+<div>
+<p class="text-[10px] font-extrabold uppercase tracking-tighter text-on-surface-variant">Technician</p>
+<p class="text-sm font-bold text-white">Vikram Singh</p>
+</div>
+</div>
+<div>
+<p class="text-[10px] font-extrabold uppercase tracking-tighter text-on-surface-variant">Waiting Time</p>
+<p class="text-sm font-bold text-neon-red">4 Days Pending</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col justify-end">
+<button class="bg-white/5 border border-white/10 text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-neon-red hover:text-background hover:border-neon-red transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-lg group-hover:fill-current">check_circle</span>
+                                Confirm Resolution
+                            </button>
+</div>
+</div>
+</div>
+<!-- Card 2: Medium/Yellow -->
+<div class="glass neon-border-yellow p-8 rounded-xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="bg-neon-yellow/20 text-neon-yellow border border-neon-yellow/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest">In Progress</span>
+<span class="text-neon-yellow material-symbols-outlined">pending_actions</span>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Leaking Faucet</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-4">Room 402, Private Bathroom. Persistent drip causing water wastage.</p>
+</div>
+<div class="pt-6 border-t border-white/5">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-neon-yellow text-sm">engineering</span>
+<span class="text-sm font-medium text-white">Alex Rivera</span>
+</div>
+<span class="text-xs font-bold text-neon-yellow">2 Days</span>
+</div>
+<button class="w-full bg-white/5 border border-white/10 text-on-surface-variant px-4 py-2.5 rounded-lg font-bold text-xs hover:bg-white/10 hover:text-white transition-all">
+                            View Log
+                        </button>
+</div>
+</div>
+<!-- Card 3: Green/Low -->
+<div class="glass neon-border-green p-8 rounded-xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="bg-neon-green/20 text-neon-green border border-neon-green/30 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest">New</span>
+<span class="text-neon-green material-symbols-outlined">bolt</span>
+</div>
+<h3 class="text-xl font-bold text-white mb-2">Socket Sparking</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-4">Room 112, Study Table Area. Reported 6 hours ago.</p>
+</div>
+<div class="pt-6 border-t border-white/5">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2 text-neon-green">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="text-sm font-medium">Under 24h</span>
+</div>
+<span class="text-xs font-bold text-neon-green">Today</span>
+</div>
+<button class="w-full bg-white/5 border border-white/5 text-on-surface-variant/30 px-4 py-2.5 rounded-lg font-bold text-xs cursor-not-allowed">
+                            Confirm Resolution
+                        </button>
+</div>
+</div>
+<!-- Stats/Bento Element -->
+<div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-primary p-8 rounded-xl text-background flex flex-col justify-center shadow-lg neon-glow-primary">
+<p class="text-background/60 font-extrabold text-[10px] uppercase tracking-[0.2em] mb-1">Response Guarantee</p>
+<h4 class="text-3xl font-extrabold mb-4">Resolved in 48h</h4>
+<p class="text-background/80 text-sm leading-relaxed font-semibold">Our commitment to hostel residents ensures that 94% of non-critical issues are addressed within two business days.</p>
+</div>
+<div class="glass p-8 rounded-xl flex items-center justify-center text-center">
+<div>
+<span class="material-symbols-outlined text-5xl text-primary mb-2">support_agent</span>
+<h4 class="font-bold text-white">Need help faster?</h4>
+<p class="text-on-surface-variant text-sm mt-1">Direct support: <span class="text-primary font-bold">1800-RES-ARCH</span></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="mt-20 py-12 px-8 border-t border-white/5 text-center">
+<p class="text-on-surface-variant text-[10px] font-extrabold uppercase tracking-[0.3em]">© 2024 Resolution Architect Systems</p>
+<div class="mt-4 flex justify-center gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-bold" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-bold" href="#">Hostel Portal</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-bold" href="#">Tech Support</a>
+</div>
+</footer>
+</body></html>

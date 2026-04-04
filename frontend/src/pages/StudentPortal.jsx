@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../api.js';
+import api, { getStudentByEnrollment } from '../api.js';
 
 const ISSUES_BY_CATEGORY = {
     ELECTRICITY: ['Fan not working', 'Tubelight not working', 'Switchboard issue', 'Power outage', 'Other'],
@@ -7,7 +7,7 @@ const ISSUES_BY_CATEGORY = {
     GENERAL: ['Cleaning issue', 'Furniture broken', 'Pest control', 'WiFi issue', 'Other'],
 };
 
-const CATEGORY_ICONS = { ELECTRICITY: '⚡', PLUMBING: '🔧', GENERAL: '🏗️' };
+const CATEGORY_ICONS  = { ELECTRICITY: '⚡', PLUMBING: '🔧', GENERAL: '🏗️' };
 const CATEGORY_LABELS = { ELECTRICITY: 'Electricity', PLUMBING: 'Plumbing', GENERAL: 'General' };
 
 export default function StudentPortal() {
@@ -15,11 +15,35 @@ export default function StudentPortal() {
     const [category, setCategory] = useState('');
     const [issueType, setIssueType] = useState('');
     const [customIssue, setCustomIssue] = useState('');
-    const [form, setForm] = useState({ enrollmentNumber: '', studentName: '', hostel: '', roomNumber: '' });
+
+    // Enrollment verification state
+    const [enrollmentNumber, setEnrollmentNumber] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [verifiedStudent, setVerifiedStudent] = useState(null); // auto-filled from API
+    const [verifying, setVerifying] = useState(false);
+    const [verifyError, setVerifyError] = useState('');
+
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState('');
 
+    // ── Enrollment verification ──────────────────────────────────────────────
+    const handleVerifyEnrollment = async () => {
+        if (!enrollmentNumber.trim()) return;
+        setVerifying(true);
+        setVerifyError('');
+        setVerifiedStudent(null);
+        try {
+            const res = await getStudentByEnrollment(enrollmentNumber.trim());
+            setVerifiedStudent(res.data); // { enrollmentNumber, name, hostel, roomNumber }
+        } catch (err) {
+            setVerifyError(err.response?.data?.error || 'Enrollment number not found.');
+        } finally {
+            setVerifying(false);
+        }
+    };
+
+    // ── Issue selection handlers ─────────────────────────────────────────────
     const handleIssueSelect = (issue) => {
         setIssueType(issue);
         if (issue !== 'Other') {
@@ -35,13 +59,27 @@ export default function StudentPortal() {
         }
     };
 
+    // ── Form submission ──────────────────────────────────────────────────────
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!verifiedStudent) {
+            setError('Please verify your enrollment number first.');
+            return;
+        }
+        if (!phoneNumber.trim()) {
+            setError('Phone number is required.');
+            return;
+        }
         setLoading(true);
         setError('');
         try {
             const finalIssue = issueType === 'Other' ? customIssue.trim() : issueType;
-            const res = await api.post('/complaints', { ...form, category, issueType: finalIssue });
+            const res = await api.post('/complaints', {
+                enrollmentNumber: verifiedStudent.enrollmentNumber,
+                phoneNumber: phoneNumber.trim(),
+                category,
+                issueType: finalIssue,
+            });
             setResult(res.data);
             setStep(4);
         } catch (err) {
@@ -51,14 +89,26 @@ export default function StudentPortal() {
         }
     };
 
+    // ── Reset ────────────────────────────────────────────────────────────────
     const resetForm = () => {
         setStep(1);
         setCategory('');
         setIssueType('');
         setCustomIssue('');
-        setForm({ enrollmentNumber: '', studentName: '', hostel: '', roomNumber: '' });
+        setEnrollmentNumber('');
+        setPhoneNumber('');
+        setVerifiedStudent(null);
+        setVerifyError('');
         setResult(null);
         setError('');
+    };
+
+    // ── Common styles ────────────────────────────────────────────────────────
+    const labelStyle = { display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' };
+    const infoBoxStyle = {
+        padding: '16px 20px', borderRadius: '12px', marginBottom: '8px',
+        background: 'rgba(16,185,129,.06)', border: '1px solid rgba(16,185,129,.25)',
+        color: '#34d399', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '10px',
     };
 
     return (
@@ -74,7 +124,7 @@ export default function StudentPortal() {
                 <h1 style={{
                     fontSize: '2.4rem', fontWeight: 900, marginBottom: '12px',
                     background: 'linear-gradient(135deg, #818cf8, #6366f1, #8b5cf6)',
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'
+                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                 }}>
                     Submit a Complaint
                 </h1>
@@ -92,7 +142,7 @@ export default function StudentPortal() {
                 <div className={`step-dot ${step >= 3 ? (step > 3 ? 'completed' : 'active') : ''}`} />
             </div>
 
-            {/* Step 1: Category */}
+            {/* ── Step 1: Category ── */}
             {step === 1 && (
                 <div className="animate-fadeInUp">
                     <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px', textAlign: 'center' }}>Choose Category</h2>
@@ -115,7 +165,7 @@ export default function StudentPortal() {
                 </div>
             )}
 
-            {/* Step 2: Issue Type */}
+            {/* ── Step 2: Issue Type ── */}
             {step === 2 && (
                 <div className="animate-fadeInUp">
                     <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px', textAlign: 'center' }}>
@@ -148,17 +198,13 @@ export default function StudentPortal() {
                         ))}
                     </div>
 
-                    {/* Custom textarea when "Other" is selected */}
                     {issueType === 'Other' && (
                         <div className="animate-fadeInUp" style={{
                             marginTop: '20px', padding: '24px', borderRadius: '16px',
                             background: 'linear-gradient(135deg, rgba(139,92,246,.06), rgba(99,102,241,.03))',
                             border: '1px solid rgba(139,92,246,.2)',
                         }}>
-                            <label style={{
-                                display: 'block', fontSize: '0.85rem', fontWeight: 700,
-                                marginBottom: '10px', color: '#a78bfa',
-                            }}>
+                            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '10px', color: '#a78bfa' }}>
                                 ✏️ Describe your issue
                             </label>
                             <textarea
@@ -169,12 +215,7 @@ export default function StudentPortal() {
                                 rows={4}
                                 style={{ marginBottom: '14px' }}
                             />
-                            <button
-                                className="btn-primary"
-                                onClick={handleOtherSubmit}
-                                disabled={!customIssue.trim()}
-                                style={{ width: '100%' }}
-                            >
+                            <button className="btn-primary" onClick={handleOtherSubmit} disabled={!customIssue.trim()} style={{ width: '100%' }}>
                                 Continue with this issue →
                             </button>
                         </div>
@@ -186,7 +227,7 @@ export default function StudentPortal() {
                 </div>
             )}
 
-            {/* Step 3: Details Form */}
+            {/* ── Step 3: Details Form (with enrollment verification) ── */}
             {step === 3 && (
                 <div className="animate-fadeInUp">
                     <div className="glass-card" style={{ padding: '36px' }}>
@@ -207,54 +248,99 @@ export default function StudentPortal() {
                             }}>{error}</div>
                         )}
 
-                        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+                            {/* ── Enrollment verification block ── */}
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' }}>
-                                    Enrollment Number
-                                </label>
-                                <input className="input-field" placeholder="e.g. EN2024001" required
-                                    value={form.enrollmentNumber}
-                                    onChange={(e) => setForm({ ...form, enrollmentNumber: e.target.value })} />
+                                <label style={labelStyle}>Enrollment Number *</label>
+                                <div style={{ display: 'flex', gap: '10px' }}>
+                                    <input
+                                        className="input-field"
+                                        placeholder="e.g. ENR001"
+                                        value={enrollmentNumber}
+                                        onChange={(e) => {
+                                            setEnrollmentNumber(e.target.value);
+                                            setVerifiedStudent(null);
+                                            setVerifyError('');
+                                        }}
+                                        style={{ flex: 1 }}
+                                        required
+                                    />
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        onClick={handleVerifyEnrollment}
+                                        disabled={verifying || !enrollmentNumber.trim()}
+                                        style={{ whiteSpace: 'nowrap', padding: '0 20px' }}
+                                    >
+                                        {verifying ? '…' : '✓ Verify'}
+                                    </button>
+                                </div>
+
+                                {/* Verification error */}
+                                {verifyError && (
+                                    <div style={{
+                                        marginTop: '10px', padding: '10px 14px', borderRadius: '10px',
+                                        background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)',
+                                        color: '#f87171', fontSize: '0.85rem',
+                                    }}>❌ {verifyError}</div>
+                                )}
+
+                                {/* Auto-filled preview */}
+                                {verifiedStudent && (
+                                    <div className="animate-fadeInUp" style={{ marginTop: '14px' }}>
+                                        <div style={infoBoxStyle}>
+                                            <span style={{ fontSize: '1.2rem' }}>✅</span>
+                                            <div>
+                                                <div style={{ fontWeight: 700, marginBottom: '4px' }}>{verifiedStudent.name}</div>
+                                                <div style={{ opacity: 0.8 }}>{verifiedStudent.hostel} · Room {verifiedStudent.roomNumber}</div>
+                                            </div>
+                                        </div>
+                                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '6px' }}>
+                                            ✔ Name, hostel and room will be auto-filled from your student record.
+                                        </div>
+                                    </div>
+                                )}
                             </div>
+
+                            {/* ── Phone number ── */}
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' }}>
-                                    Student Name
-                                </label>
-                                <input className="input-field" placeholder="Your full name" required
-                                    value={form.studentName}
-                                    onChange={(e) => setForm({ ...form, studentName: e.target.value })} />
-                            </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' }}>
-                                        Hostel Name
-                                    </label>
-                                    <input className="input-field" placeholder="e.g. Boys Hostel A" required
-                                        value={form.hostel}
-                                        onChange={(e) => setForm({ ...form, hostel: e.target.value })} />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: '#94a3b8' }}>
-                                        Room Number
-                                    </label>
-                                    <input className="input-field" placeholder="e.g. 204" required
-                                        value={form.roomNumber}
-                                        onChange={(e) => setForm({ ...form, roomNumber: e.target.value })} />
-                                </div>
+                                <label style={labelStyle}>Phone Number * <span style={{ color: '#64748b', fontWeight: 400 }}>(for SMS updates & phone tracking)</span></label>
+                                <input
+                                    className="input-field"
+                                    placeholder="e.g. 9876543210"
+                                    type="tel"
+                                    maxLength={15}
+                                    value={phoneNumber}
+                                    onChange={(e) => setPhoneNumber(e.target.value)}
+                                    required
+                                />
                             </div>
 
                             <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
                                 <button type="button" className="btn-secondary" onClick={() => setStep(2)}>← Back</button>
-                                <button type="submit" className="btn-primary" disabled={loading} style={{ flex: 1 }}>
+                                <button
+                                    type="submit"
+                                    className="btn-primary"
+                                    disabled={loading || !verifiedStudent}
+                                    style={{ flex: 1 }}
+                                    title={!verifiedStudent ? 'Please verify your enrollment number first' : ''}
+                                >
                                     {loading ? 'Submitting...' : '🚀 Submit Complaint'}
                                 </button>
                             </div>
+
+                            {!verifiedStudent && (
+                                <p style={{ fontSize: '0.8rem', color: '#64748b', textAlign: 'center', margin: 0 }}>
+                                    Verify your enrollment number above to enable submission.
+                                </p>
+                            )}
                         </form>
                     </div>
                 </div>
             )}
 
-            {/* Step 4: Success */}
+            {/* ── Step 4: Success ── */}
             {step === 4 && result && (
                 <div className="animate-fadeInUp" style={{ textAlign: 'center' }}>
                     <div className="glass-card" style={{ padding: '52px 40px' }}>
@@ -276,6 +362,14 @@ export default function StudentPortal() {
                             <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '10px' }}>
                                 Save this ID to track your complaint status
                             </div>
+                        </div>
+
+                        <div style={{
+                            padding: '14px 18px', borderRadius: '12px', marginBottom: '28px',
+                            background: 'rgba(16,185,129,.06)', border: '1px solid rgba(16,185,129,.2)',
+                            color: '#6ee7b7', fontSize: '0.85rem',
+                        }}>
+                            📱 You can also track all your complaints using your phone number: <strong>{phoneNumber}</strong>
                         </div>
 
                         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>

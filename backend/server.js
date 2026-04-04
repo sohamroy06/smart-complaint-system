@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth');
 const complaintRoutes = require('./routes/complaints');
 const technicianRoutes = require('./routes/technician');
 const adminRoutes = require('./routes/admin');
+const studentRoutes = require('./routes/student');          // [NEW] Student verification
 const { checkAndEscalate } = require('./utils/escalation');
 
 const app = express();
@@ -22,6 +23,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/technician', technicianRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/students', studentRoutes);               // [NEW]
 
 // Health check
 app.get('/api/health', (req, res) => {

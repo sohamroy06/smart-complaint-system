@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "secondary-fixed-dim": "#58e7ab",
+            "surface-container-highest": "#192540",
+            "tertiary-fixed": "#ff955a",
+            "primary-fixed-dim": "#05a9e3",
+            "on-tertiary-fixed-variant": "#632800",
+            "secondary-container": "#006c49",
+            "on-tertiary-container": "#321000",
+            "on-surface": "#dee5ff",
+            "tertiary-fixed-dim": "#ff7f2f",
+            "on-secondary-fixed-variant": "#006544",
+            "primary-container": "#22b1ec",
+            "inverse-surface": "#faf8ff",
+            "tertiary-dim": "#fd761a",
+            "on-secondary": "#005a3c",
+            "surface-container-lowest": "#000000",
+            "surface-tint": "#3bbffa",
+            "inverse-on-surface": "#4d556b",
+            "on-primary-container": "#002b3d",
+            "primary-dim": "#05a9e3",
+            "on-background": "#dee5ff",
+            "surface-container-low": "#091328",
+            "error": "#ff716c",
+            "on-primary": "#00374d",
+            "inverse-primary": "#00668b",
+            "error-container": "#9f0519",
+            "primary": "#3bbffa",
+            "surface-dim": "#060e20",
+            "tertiary-container": "#f77113",
+            "tertiary": "#ff8439",
+            "on-secondary-container": "#e1ffec",
+            "on-tertiary": "#471a00",
+            "secondary-dim": "#58e7ab",
+            "surface-container-high": "#141f38",
+            "surface-bright": "#1f2b49",
+            "on-error": "#490006",
+            "on-secondary-fixed": "#00452d",
+            "surface": "#060e20",
+            "error-dim": "#d7383b",
+            "secondary": "#69f6b8",
+            "on-error-container": "#ffa8a3",
+            "on-primary-fixed": "#00121d",
+            "on-primary-fixed-variant": "#003a50",
+            "background": "#060e20",
+            "outline-variant": "#40485d",
+            "surface-container": "#0f1930",
+            "surface-variant": "#192540",
+            "secondary-fixed": "#69f6b8",
+            "on-tertiary-fixed": "#2e0e00",
+            "primary-fixed": "#2db7f2",
+            "outline": "#6d758c",
+            "on-surface-variant": "#a3aac4"
+          },
+          fontFamily: {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .neon-glow-blue {
+      filter: drop-shadow(0 0 8px rgba(59, 191, 250, 0.4));
+    }
+    .neon-glow-purple {
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.4));
+    }
+    .glass-panel {
+      background: rgba(15, 25, 48, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .gradient-bg {
+      background: radial-gradient(circle at 20% 30%, rgba(59, 191, 250, 0.05) 0%, transparent 40%),
+                  radial-gradient(circle at 80% 70%, rgba(105, 246, 184, 0.05) 0%, transparent 40%),
+                  #060e20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary/30 min-h-screen gradient-bg">
+<!-- Shared Side Navigation Shell -->
+<aside class="h-screen w-64 fixed left-0 top-0 z-40 bg-surface-container/60 backdrop-blur-2xl no-border bg-gradient-to-r from-surface-container-high to-transparent shadow-2xl shadow-sky-900/20 flex flex-col h-full p-4 gap-2 hidden md:flex">
+<div class="mb-8 px-4">
+<h1 class="text-xl font-bold text-sky-400 font-headline">Neon Nomad</h1>
+<p class="text-xs text-slate-400 font-medium">Room 402 • Active</p>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 text-slate-400 px-4 py-3 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-all hover:translate-x-1 duration-300" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-manrope text-sm font-medium">Home</span>
+</a>
+<a class="flex items-center gap-3 bg-sky-500/10 text-sky-400 rounded-xl px-4 py-3 shadow-[0_0_15px_rgba(59,191,250,0.2)] font-manrope text-sm font-medium" href="#">
+<span class="material-symbols-outlined">contact_support</span>
+<span class="font-manrope text-sm font-medium">Support</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 px-4 py-3 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-all hover:translate-x-1 duration-300" href="#">
+<span class="material-symbols-outlined">bed</span>
+<span class="font-manrope text-sm font-medium">My Bookings</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 px-4 py-3 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-all hover:translate-x-1 duration-300" href="#">
+<span class="material-symbols-outlined">build</span>
+<span class="font-manrope text-sm font-medium">Maintenance</span>
+</a>
+<a class="flex items-center gap-3 text-slate-400 px-4 py-3 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-all hover:translate-x-1 duration-300" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-manrope text-sm font-medium">Payments</span>
+</a>
+</nav>
+<div class="mt-auto">
+<a class="flex items-center gap-3 text-slate-400 px-4 py-3 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-all hover:translate-x-1 duration-300" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-manrope text-sm font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Top Navigation (Mobile/Tablet) -->
+<header class="md:ml-64 fixed top-0 w-full md:w-[calc(100%-16rem)] z-50 bg-surface/60 backdrop-blur-xl no-border bg-surface-container-high/50 shadow-[0_8px_32px_rgba(59,191,250,0.08)] flex justify-between items-center px-6 h-16">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-primary">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="font-manrope font-bold tracking-tight text-sky-400 text-2xl italic">KINETIC</span>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-slate-400 cursor-pointer active:scale-95 transition-all">notifications</span>
+<span class="material-symbols-outlined text-slate-400 cursor-pointer active:scale-95 transition-all">settings</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img alt="User Profile Avatar" data-alt="close-up portrait of a young student avatar with neon lighting highlights on the side of the face" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE5tGUhC-lFjwEdqvvaS_vnWN6k56x9ta2Vi3LZX70rf56NW-OssUilPSGMEAr65QkX_MksAnsERwqEh5BkU-di9i7dbys3WhDjNoUoJ8BU8ReY9iGjiwU7aDoMq6zQbK1sIYkA_ff2CvuTKJGPNG4ilRwcu7rFxePqbLx4nsAPx1opYOVhrrv_IHXQnGrOBv9f4YvMxS7PADpZNf6mSGTEtsaUqHVZux0QlV0uwlhUnsHU2T7TM0PO4_Pm5IRJC0aP32eBv_CV84"/>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="md:ml-64 pt-24 pb-12 px-6 lg:px-12 max-w-7xl mx-auto">
+<!-- Hero Header -->
+<div class="mb-12">
+<h2 class="font-headline text-4xl lg:text-5xl font-extrabold tracking-tighter mb-4 text-on-surface">
+        Resolution <span class="text-primary italic">Portal</span>
+</h2>
+<p class="text-on-surface-variant max-w-xl text-lg">
+        Log your concerns in the smart-hostel ecosystem. Our AI-driven maintenance grid ensures priority resolution for all residents.
+      </p>
+</div>
+<!-- Stepper Section -->
+<div class="relative mb-16 px-4">
+<div class="flex justify-between items-center relative z-10">
+<!-- Step 1 -->
+<div class="flex flex-col items-center gap-3 group">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center shadow-[0_0_20px_rgba(59,191,250,0.4)] text-on-primary-container font-bold text-lg ring-4 ring-primary/20">
+            1
+          </div>
+<span class="font-headline text-xs font-bold tracking-widest text-primary uppercase">Category</span>
+</div>
+<!-- Connector -->
+<div class="flex-1 h-0.5 mx-4 bg-gradient-to-r from-primary to-surface-container-highest"></div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center gap-3 opacity-60">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center text-on-surface-variant font-bold text-lg">
+            2
+          </div>
+<span class="font-headline text-xs font-bold tracking-widest text-on-surface-variant uppercase">Issues</span>
+</div>
+<!-- Connector -->
+<div class="flex-1 h-0.5 mx-4 bg-surface-container-highest"></div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center gap-3 opacity-60">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center text-on-surface-variant font-bold text-lg">
+            3
+          </div>
+<span class="font-headline text-xs font-bold tracking-widest text-on-surface-variant uppercase">Verify</span>
+</div>
+</div>
+</div>
+<!-- Step 1: Category Selection -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+<!-- Electricity Card -->
+<div class="glass-panel rounded-xl p-8 border border-primary/10 hover:border-primary/40 transition-all duration-500 group cursor-pointer relative overflow-hidden active:scale-95">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl"></div>
+<div class="w-16 h-16 rounded-xl bg-surface-container-highest flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-primary neon-glow-blue" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-2">Electricity</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Power failures, outlet malfunctions, or smart-lighting glitches.</p>
+<div class="mt-6 flex items-center gap-2 text-primary font-bold text-sm tracking-tight">
+          SELECT CATEGORY <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+<!-- Plumbing Card -->
+<div class="glass-panel rounded-xl p-8 border border-purple-500/10 hover:border-purple-500/40 transition-all duration-500 group cursor-pointer relative overflow-hidden active:scale-95">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl"></div>
+<div class="w-16 h-16 rounded-xl bg-surface-container-highest flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-purple-400 neon-glow-purple" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-2 text-purple-100">Plumbing</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Leakages, drainage blocks, or temperature control issues.</p>
+<div class="mt-6 flex items-center gap-2 text-purple-400 font-bold text-sm tracking-tight">
+          SELECT CATEGORY <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+<!-- General Card -->
+<div class="glass-panel rounded-xl p-8 border border-secondary/10 hover:border-secondary/40 transition-all duration-500 group cursor-pointer relative overflow-hidden active:scale-95">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/5 rounded-full blur-2xl"></div>
+<div class="w-16 h-16 rounded-xl bg-surface-container-highest flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-secondary" style="font-variation-settings: 'FILL' 1;">dashboard_customize</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-2 text-secondary-dim">General</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Furniture repair, cleaning services, or infrastructure reports.</p>
+<div class="mt-6 flex items-center gap-2 text-secondary font-bold text-sm tracking-tight">
+          SELECT CATEGORY <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+</section>
+<!-- Content Grid (Step 2 & 3 Concept) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Issue Selection Column -->
+<div class="lg:col-span-7 space-y-6">
+<div class="flex items-center justify-between px-2">
+<h4 class="font-headline text-xl font-bold">Dynamic Issue Selection</h4>
+<span class="text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full uppercase tracking-tighter">Live Updates</span>
+</div>
+<div class="space-y-3">
+<button class="w-full text-left p-5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest transition-colors flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-125 transition-transform">radio_button_unchecked</span>
+<span class="font-medium">Total Power Blackout in Unit</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-error animate-pulse shadow-[0_0_8px_rgba(255,113,108,0.6)]"></div>
+<span class="text-[10px] text-error font-bold uppercase">Critical</span>
+</div>
+</button>
+<button class="w-full text-left p-5 rounded-xl bg-surface-container-high border-2 border-primary/40 flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-medium text-on-surface">Flickering Smart Hub Display</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(105,246,184,0.6)]"></div>
+<span class="text-[10px] text-secondary font-bold uppercase">Moderate</span>
+</div>
+</button>
+<button class="w-full text-left p-5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest transition-colors flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary transition-colors">radio_button_unchecked</span>
+<span class="font-medium">Broken Reading Light Switch</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary/40"></div>
+<span class="text-[10px] text-on-surface-variant font-bold uppercase">Low</span>
+</div>
+</button>
+</div>
+<div class="p-6 rounded-xl bg-surface-container-low border border-outline-variant/20">
+<label class="block text-sm font-bold text-on-surface-variant mb-3 uppercase tracking-widest">Additional Context</label>
+<textarea class="w-full bg-surface-container-lowest border-none rounded-lg text-on-surface focus:ring-2 focus:ring-primary/40 min-h-[120px] placeholder:text-slate-600" placeholder="Describe the issue in detail..."></textarea>
+</div>
+</div>
+<!-- Identity & Submission Column -->
+<div class="lg:col-span-5">
+<div class="glass-panel p-8 rounded-2xl border border-outline-variant/10 sticky top-24">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">fingerprint</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-lg">Identity Verification</h4>
+<p class="text-xs text-on-surface-variant">Step 3 of 3 • Secure Session</p>
+</div>
+</div>
+<form class="space-y-6">
+<div class="grid grid-cols-2 gap-4">
+<div class="col-span-2">
+<label class="block text-[10px] font-bold text-primary mb-2 uppercase tracking-widest">Full Name (System Lock)</label>
+<input class="w-full bg-surface-container-lowest border-none rounded-xl text-slate-400 font-medium px-4 py-3 cursor-not-allowed" readonly="" type="text" value="Arjun Malhotra"/>
+</div>
+<div>
+<label class="block text-[10px] font-bold text-primary mb-2 uppercase tracking-widest">Hostel</label>
+<input class="w-full bg-surface-container-lowest border-none rounded-xl text-slate-400 font-medium px-4 py-3 cursor-not-allowed" readonly="" type="text" value="Obsidian Tower"/>
+</div>
+<div>
+<label class="block text-[10px] font-bold text-primary mb-2 uppercase tracking-widest">Room</label>
+<input class="w-full bg-surface-container-lowest border-none rounded-xl text-slate-400 font-medium px-4 py-3 cursor-not-allowed" readonly="" type="text" value="402-B"/>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-semibold mb-2">Enrollment Number</label>
+<input class="w-full bg-surface-container border border-outline-variant/30 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent px-4 py-3 text-on-surface placeholder:text-slate-600" placeholder="e.g. 2024CS101" type="text"/>
+</div>
+<div>
+<label class="block text-sm font-semibold mb-2">Phone Number</label>
+<input class="w-full bg-surface-container border border-outline-variant/30 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent px-4 py-3 text-on-surface placeholder:text-slate-600" placeholder="+91 98XXX XXXXX" type="tel"/>
+</div>
+</div>
+<button class="w-full py-4 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary-container font-headline font-bold text-lg shadow-[0_8px_24px_rgba(59,191,250,0.3)] hover:shadow-[0_12px_32px_rgba(59,191,250,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group" type="submit">
+              INITIATE RESOLUTION
+              <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">rocket_launch</span>
+</button>
+<p class="text-center text-[10px] text-on-surface-variant leading-relaxed">
+              By submitting, you trigger a high-priority ticket in the <br/>
+              Hostel Management Matrix. SLA: 4-6 Hours.
+            </p>
+</form>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full h-16 bg-surface-container/80 backdrop-blur-xl flex items-center justify-around z-50">
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-[10px] font-bold">HOME</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<div class="absolute -top-6 w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/40 border-4 border-surface">
+<span class="material-symbols-outlined text-on-primary">add</span>
+</div>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-bold">PROFILE</span>
+</a>
+</nav>
+<!-- Background Decoration -->
+<div class="fixed top-[-10%] left-[-5%] w-[40vw] h-[40vw] bg-primary/10 rounded-full blur-[120px] -z-10"></div>
+<div class="fixed bottom-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-purple-500/10 rounded-full blur-[120px] -z-10"></div>
+</body></html>

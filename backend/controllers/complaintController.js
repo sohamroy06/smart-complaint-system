@@ -4,22 +4,74 @@ const { getEscalationLevel, getEscalationColor } = require('../utils/escalation'
 
 const prisma = new PrismaClient();
 
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/complaints
 // Create a new complaint (public)
+// ─────────────────────────────────────────────────────────────────────────────
 const createComplaint = async (req, res) => {
     try {
-        const { enrollmentNumber, studentName, hostel, roomNumber, category, issueType } = req.body;
+        const { enrollmentNumber, phoneNumber, category, issueType } = req.body;
 
-        if (!enrollmentNumber || !studentName || !hostel || !roomNumber || !category || !issueType) {
-            return res.status(400).json({ error: 'All fields are required.' });
+        // ── Basic field validation ─────────────────────────────────────────
+        if (!enrollmentNumber || !phoneNumber || !category || !issueType) {
+            return res.status(400).json({ error: 'enrollmentNumber, phoneNumber, category, and issueType are required.' });
         }
 
-        // Validate category
+        // ── Category validation ────────────────────────────────────────────
         const validCategories = ['ELECTRICITY', 'PLUMBING', 'GENERAL'];
         if (!validCategories.includes(category)) {
-            return res.status(400).json({ error: 'Invalid category.' });
+            return res.status(400).json({ error: 'Invalid category. Use ELECTRICITY, PLUMBING, or GENERAL.' });
         }
 
-        // Auto-assign technician based on category
+        // ── [1] Student Verification ───────────────────────────────────────
+        // Look up the student by enrollment number; reject if not registered.
+        const student = await prisma.student.findUnique({
+            where: { enrollmentNumber },
+        });
+
+        if (!student) {
+            return res.status(404).json({
+                error: 'Enrollment number not found. Only registered students can file complaints.',
+            });
+        }
+
+        // ── [2] Duplicate Complaint Prevention ────────────────────────────
+        // Reject if the same student already has an ACTIVE complaint in the same category.
+        const ACTIVE_STATUSES = ['PENDING', 'IN_PROGRESS', 'ESCALATED'];
+        const duplicate = await prisma.complaint.findFirst({
+            where: {
+                enrollmentNumber,
+                category,
+                status: { in: ACTIVE_STATUSES },
+            },
+        });
+
+        if (duplicate) {
+            return res.status(409).json({
+                error: 'Complaint already exists for this issue. Your existing complaint is still being processed.',
+                existingTrackingId: duplicate.trackingId,
+            });
+        }
+
+        // ── [3] Active Complaint Limit (max 3) ────────────────────────────
+        // Count all non-closed complaints for this student.
+        const NON_CLOSED_STATUSES = ['PENDING', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED_BY_TECHNICIAN'];
+        const activeCount = await prisma.complaint.count({
+            where: {
+                enrollmentNumber,
+                status: { in: NON_CLOSED_STATUSES },
+            },
+        });
+
+        if (activeCount >= 3) {
+            return res.status(429).json({
+                error: 'Maximum active complaints limit reached. Please wait for your existing complaints to be resolved before filing a new one.',
+                activeCount,
+            });
+        }
+
+        // ── [4] Auto-assign Technician by Category ────────────────────────
+        // Pick the first available technician specialising in this category.
         const technician = await prisma.user.findFirst({
             where: {
                 role: 'TECHNICIAN',
@@ -27,7 +79,7 @@ const createComplaint = async (req, res) => {
             },
         });
 
-        // Generate unique tracking ID
+        // ── [5] Generate unique tracking ID ───────────────────────────────
         let trackingId;
         let isUnique = false;
         while (!isUnique) {
@@ -36,13 +88,15 @@ const createComplaint = async (req, res) => {
             if (!existing) isUnique = true;
         }
 
+        // ── [6] Create Complaint (auto-fill student details) ──────────────
         const complaint = await prisma.complaint.create({
             data: {
                 trackingId,
                 enrollmentNumber,
-                studentName,
-                hostel,
-                roomNumber,
+                studentName:  student.name,       // auto-filled from Student table
+                hostel:       student.hostel,      // auto-filled
+                roomNumber:   student.roomNumber,  // auto-filled
+                phoneNumber,                       // supplied by student on form
                 category,
                 issueType,
                 status: 'PENDING',
@@ -66,7 +120,10 @@ const createComplaint = async (req, res) => {
     }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/complaints/track/:trackingId
 // Track complaint by tracking ID (public)
+// ─────────────────────────────────────────────────────────────────────────────
 const trackComplaint = async (req, res) => {
     try {
         const { trackingId } = req.params;
@@ -87,22 +144,57 @@ const trackComplaint = async (req, res) => {
             return res.status(404).json({ error: 'Complaint not found.' });
         }
 
-        // Compute dynamic escalation level
+        // Compute dynamic SLA level — NOT stored in DB
         const escalationLevel = getEscalationLevel(complaint.createdAt);
         const escalationColor = getEscalationColor(escalationLevel);
 
-        res.json({
-            ...complaint,
-            escalationLevel,
-            escalationColor,
-        });
+        res.json({ ...complaint, escalationLevel, escalationColor });
     } catch (err) {
         console.error('Track complaint error:', err);
         res.status(500).json({ error: 'Failed to track complaint.' });
     }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/complaints/phone/:phoneNumber
+// Return all complaints linked to a phone number, sorted by latest
+// ─────────────────────────────────────────────────────────────────────────────
+const getComplaintsByPhone = async (req, res) => {
+    try {
+        const { phoneNumber } = req.params;
+
+        const complaints = await prisma.complaint.findMany({
+            where: { phoneNumber },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                assignedTechnician: {
+                    select: { id: true, name: true },
+                },
+                escalationLogs: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1,
+                },
+            },
+        });
+
+        // Enrich each complaint with computed SLA data
+        const enriched = complaints.map((c) => ({
+            ...c,
+            escalationLevel: getEscalationLevel(c.createdAt),
+            escalationColor: getEscalationColor(getEscalationLevel(c.createdAt)),
+        }));
+
+        res.json(enriched);
+    } catch (err) {
+        console.error('Get complaints by phone error:', err);
+        res.status(500).json({ error: 'Failed to fetch complaints.' });
+    }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/complaints/:id/confirm
 // Student confirms resolution (public)
+// ─────────────────────────────────────────────────────────────────────────────
 const confirmResolution = async (req, res) => {
     try {
         const { id } = req.params;
@@ -133,4 +225,4 @@ const confirmResolution = async (req, res) => {
     }
 };
 
-module.exports = { createComplaint, trackComplaint, confirmResolution };
+module.exports = { createComplaint, trackComplaint, confirmResolution, getComplaintsByPhone };

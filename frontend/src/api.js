@@ -28,4 +28,13 @@ api.interceptors.response.use(
     }
 );
 
+// [NEW] Verify enrollment number and get student info for form auto-fill
+export const getStudentByEnrollment = (enrollmentNumber) =>
+    api.get(`/students/${enrollmentNumber}`);
+
+// [NEW] Fetch all complaints tied to a phone number
+export const getComplaintsByPhone = (phoneNumber) =>
+    api.get(`/complaints/phone/${encodeURIComponent(phoneNumber)}`);
+
 export default api;
+

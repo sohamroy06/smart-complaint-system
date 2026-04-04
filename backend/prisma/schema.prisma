@@ -37,23 +37,34 @@ model User {
   assignedComplaints      Complaint[] @relation("TechnicianComplaints")
 }
 
+// Student registry — only verified students can file complaints
+model Student {
+  id               String  @id @default(uuid())
+  enrollmentNumber String  @unique
+  name             String
+  hostel           String
+  roomNumber       String
+  phoneNumber      String?
+}
+
 model Complaint {
-  id                   String           @id @default(uuid())
-  trackingId           String           @unique
+  id                   String          @id @default(uuid())
+  trackingId           String          @unique
   enrollmentNumber     String
   studentName          String
   hostel               String
   roomNumber           String
+  phoneNumber          String          // required — used for phone-based tracking
   category             Category
   issueType            String
-  status               Status           @default(PENDING)
-  priorityScore        Int              @default(0)
+  status               Status          @default(PENDING)
+  priorityScore        Int             @default(0)
+  confirmedByStudent   Boolean         @default(false)
   assignedTechnicianId String?
-  assignedTechnician   User?            @relation("TechnicianComplaints", fields: [assignedTechnicianId], references: [id])
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  assignedTechnician   User?           @relation("TechnicianComplaints", fields: [assignedTechnicianId], references: [id])
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
   resolvedAt           DateTime?
-  confirmedByStudent   Boolean          @default(false)
   escalationLogs       EscalationLog[]
 }
 
@@ -61,6 +72,7 @@ model EscalationLog {
   id              String    @id @default(uuid())
   complaintId     String
   complaint       Complaint @relation(fields: [complaintId], references: [id])
-  escalationLevel String
+  escalationLevel String    // GREEN | YELLOW | RED
+  message         String?   // optional log message for audit
   createdAt       DateTime  @default(now())
 }
