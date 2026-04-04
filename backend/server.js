@@ -14,8 +14,37 @@ const { checkAndEscalate, autoCloseResolved } = require('./utils/escalation');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        // Allow server-to-server, curl, and same-origin requests without an Origin header.
+        if (!origin) {
+            return callback(null, true);
+        }
+
+        // If no env config is provided, allow localhost dev origins by default.
+        if (
+            allowedOrigins.length === 0 &&
+            (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'))
+        ) {
+            return callback(null, true);
+        }
+
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+};
+
 // Middleware
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Routes
