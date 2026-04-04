@@ -14,27 +14,52 @@ const { checkAndEscalate, autoCloseResolved } = require('./utils/escalation');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
+const normalizeOrigin = (value) =>
+    (value || '').trim().toLowerCase().replace(/\/+$/, '');
+
+const allowedOriginEntries = (process.env.CORS_ORIGIN || '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => normalizeOrigin(origin))
     .filter(Boolean);
+
+const allowedOrigins = allowedOriginEntries.filter((entry) => !entry.includes('*'));
+const wildcardOrigins = allowedOriginEntries.filter((entry) => entry.includes('*'));
+
+const isWildcardMatch = (origin) => {
+    let hostname;
+    try {
+        hostname = new URL(origin).hostname.toLowerCase();
+    } catch {
+        return false;
+    }
+
+    return wildcardOrigins.some((pattern) => {
+        if (!pattern.startsWith('*.')) {
+            return false;
+        }
+        const suffix = pattern.slice(2);
+        return hostname === suffix || hostname.endsWith(`.${suffix}`);
+    });
+};
 
 const corsOptions = {
     origin: (origin, callback) => {
+        const normalizedOrigin = normalizeOrigin(origin);
+
         // Allow server-to-server, curl, and same-origin requests without an Origin header.
-        if (!origin) {
+        if (!normalizedOrigin) {
             return callback(null, true);
         }
 
         // If no env config is provided, allow localhost dev origins by default.
         if (
-            allowedOrigins.length === 0 &&
-            (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'))
+            allowedOriginEntries.length === 0 &&
+            (normalizedOrigin.startsWith('http://localhost:') || normalizedOrigin.startsWith('http://127.0.0.1:'))
         ) {
             return callback(null, true);
         }
 
-        if (allowedOrigins.includes(origin)) {
+        if (allowedOrigins.includes(normalizedOrigin) || isWildcardMatch(normalizedOrigin)) {
             return callback(null, true);
         }
 

@@ -161,10 +161,27 @@ const trackComplaint = async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const getComplaintsByPhone = async (req, res) => {
     try {
-        const { phoneNumber } = req.params;
+        const rawPhoneNumber = (req.params.phoneNumber || '').trim();
+        const normalizedDigits = rawPhoneNumber.replace(/\D/g, '');
+        const last10 = normalizedDigits.length >= 10 ? normalizedDigits.slice(-10) : normalizedDigits;
+
+        if (!rawPhoneNumber) {
+            return res.status(400).json({ error: 'Phone number is required.' });
+        }
 
         const complaints = await prisma.complaint.findMany({
-            where: { phoneNumber },
+            where: {
+                OR: [
+                    { phoneNumber: rawPhoneNumber },
+                    ...(normalizedDigits ? [{ phoneNumber: normalizedDigits }] : []),
+                    ...(last10
+                        ? [
+                            { phoneNumber: { endsWith: last10 } },
+                            { phoneNumber: { contains: last10 } },
+                        ]
+                        : []),
+                ],
+            },
             orderBy: { createdAt: 'desc' },
             include: {
                 assignedTechnician: {

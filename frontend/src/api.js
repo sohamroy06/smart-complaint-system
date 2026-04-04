@@ -1,7 +1,14 @@
 import axios from 'axios';
 
+const rawApiBase = (import.meta.env.VITE_API_URL || '/api').trim();
+const cleanedApiBase = rawApiBase === '/api' ? rawApiBase : rawApiBase.replace(/\/+$/, '');
+const resolvedApiBase =
+    cleanedApiBase.startsWith('http') && !cleanedApiBase.endsWith('/api')
+        ? `${cleanedApiBase}/api`
+        : cleanedApiBase;
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || '/api',
+    baseURL: resolvedApiBase,
 });
 
 // Add JWT token to requests if available
