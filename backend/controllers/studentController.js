@@ -8,10 +8,19 @@ const prisma = new PrismaClient();
  */
 const getStudentByEnrollment = async (req, res) => {
     try {
-        const { enrollmentNumber } = req.params;
+        const enrollmentNumber = (req.params.enrollmentNumber || '').trim();
 
-        const student = await prisma.student.findUnique({
-            where: { enrollmentNumber },
+        if (!enrollmentNumber) {
+            return res.status(400).json({ error: 'Enrollment number is required.' });
+        }
+
+        const student = await prisma.student.findFirst({
+            where: {
+                enrollmentNumber: {
+                    equals: enrollmentNumber,
+                    mode: 'insensitive',
+                },
+            },
             select: {
                 enrollmentNumber: true,
                 name: true,
