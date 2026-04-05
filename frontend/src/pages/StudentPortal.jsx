@@ -90,7 +90,7 @@ export default function StudentPortal() {
     };
 
     return (
-        <div style={{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px' }}>
+        <div className="student-portal-page" style={{ maxWidth: '820px', margin: '0 auto', padding: '40px 24px' }}>
             {/* Hero Header */}
             <div className="animate-fadeInUp" style={{ marginBottom: '48px' }}>
                 <div style={{
@@ -99,7 +99,7 @@ export default function StudentPortal() {
                 }}>
                     CAMPUS GRIEVANCE MANAGEMENT SYSTEM
                 </div>
-                <h1 className="font-display" style={{
+                <h1 className="font-display portal-hero-title" style={{
                     fontSize: '2.5rem', fontWeight: 800, marginBottom: '14px',
                     lineHeight: 1.15, letterSpacing: '-0.02em',
                 }}>
@@ -129,7 +129,7 @@ export default function StudentPortal() {
             </div>
 
             {/* Step labels */}
-            <div style={{
+            <div className="step-labels" style={{
                 display: 'flex', justifyContent: 'space-between',
                 maxWidth: '400px', margin: '-28px auto 36px',
                 fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
@@ -143,7 +143,7 @@ export default function StudentPortal() {
             {/* ── Step 1: Category ── */}
             {step === 1 && (
                 <div className="animate-fadeInUp">
-                    <div style={{
+                    <div className="category-grid" style={{
                         display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
                         gap: '18px',
                     }}>
@@ -318,7 +318,7 @@ export default function StudentPortal() {
                                 }}>
                                     Enrollment Number
                                 </label>
-                                <div style={{ display: 'flex', gap: '10px' }}>
+                                <div className="enrollment-row" style={{ display: 'flex', gap: '10px' }}>
                                     <input
                                         className="input-field"
                                         placeholder="e.g. ENR001"
@@ -388,7 +388,7 @@ export default function StudentPortal() {
                                 />
                             </div>
 
-                            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+                            <div className="portal-action-row" style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
                                 <button type="button" className="btn-secondary" onClick={() => setStep(2)}>
                                     ← Back
                                 </button>

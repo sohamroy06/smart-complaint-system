@@ -22,7 +22,15 @@ export default function Navbar() {
 
     const isActive = (path) => location.pathname === path;
 
+    const navItems = [
+        { to: '/', label: '📝 Submit', show: true },
+        { to: '/track', label: '🔍 Track', show: true },
+        { to: '/technician', label: '⚙️ Dashboard', show: user?.role === 'TECHNICIAN' },
+        { to: '/admin', label: '📊 Dashboard', show: user?.role === 'ADMIN' },
+    ].filter((item) => item.show);
+
     return (
+        <>
         <nav style={{
             position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
             background: 'rgba(6, 14, 32, 0.92)',
@@ -70,7 +78,7 @@ export default function Navbar() {
                 <button
                     onClick={() => setMobileOpen(!mobileOpen)}
                     style={{
-                        display: 'none', background: 'none', border: 'none',
+                        background: 'none', border: 'none',
                         color: 'var(--on-surface)', fontSize: '1.4rem', cursor: 'pointer',
                     }}
                     className="mobile-nav-toggle"
@@ -79,17 +87,12 @@ export default function Navbar() {
                 </button>
 
                 {/* Desktop Nav */}
-                <div style={{
+                <div className="nav-desktop" style={{
                     display: 'flex', alignItems: 'center', gap: '4px',
                 }}>
-                    <NavLink to="/" active={isActive('/')}>📝 Submit</NavLink>
-                    <NavLink to="/track" active={isActive('/track')}>🔍 Track</NavLink>
-                    {user?.role === 'TECHNICIAN' && (
-                        <NavLink to="/technician" active={isActive('/technician')}>⚙️ Dashboard</NavLink>
-                    )}
-                    {user?.role === 'ADMIN' && (
-                        <NavLink to="/admin" active={isActive('/admin')}>📊 Dashboard</NavLink>
-                    )}
+                    {navItems.map((item) => (
+                        <NavLink key={item.to} to={item.to} active={isActive(item.to)}>{item.label}</NavLink>
+                    ))}
 
                     {user ? (
                         <div style={{
@@ -129,8 +132,61 @@ export default function Navbar() {
                         </Link>
                     )}
                 </div>
+
             </div>
         </nav>
+        {mobileOpen && (
+            <div className="mobile-nav-panel" style={{
+                position: 'fixed',
+                top: '72px',
+                left: 0,
+                right: 0,
+                zIndex: 45,
+                background: 'rgba(11, 18, 40, 0.98)',
+                borderBottom: '1px solid var(--border)',
+                padding: '12px 16px 16px',
+            }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {navItems.map((item) => (
+                        <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setMobileOpen(false)}
+                            style={{
+                                textDecoration: 'none',
+                                padding: '10px 12px',
+                                borderRadius: 'var(--radius)',
+                                background: isActive(item.to) ? 'rgba(59,191,250,0.1)' : 'transparent',
+                                color: isActive(item.to) ? 'var(--primary)' : 'var(--on-surface)',
+                                fontWeight: 700,
+                                fontSize: '0.9rem',
+                            }}
+                        >
+                            {item.label}
+                        </Link>
+                    ))}
+                    {user ? (
+                        <button
+                            onClick={() => {
+                                setMobileOpen(false);
+                                handleLogout();
+                            }}
+                            className="btn-danger"
+                            style={{ marginTop: '8px', width: '100%' }}
+                        >
+                            Logout
+                        </button>
+                    ) : (
+                        <Link to="/login" onClick={() => setMobileOpen(false)} style={{ textDecoration: 'none', marginTop: '8px' }}>
+                            <button className="btn-primary" style={{ width: '100%' }}>
+                                Staff Login
+                            </button>
+                        </Link>
+                    )}
+                </div>
+            </div>
+        )}
+        </>
     );
 }
 

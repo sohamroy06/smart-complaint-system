@@ -63,9 +63,9 @@ export default function AdminDashboard() {
     };
 
     return (
-        <div style={{ display: 'flex', minHeight: 'calc(100vh - 72px)' }}>
+        <div className="dashboard-layout" style={{ display: 'flex', minHeight: 'calc(100vh - 72px)' }}>
             {/* Sidebar */}
-            <aside style={{
+            <aside className="dashboard-sidebar" style={{
                 width: '240px', background: 'var(--surface-variant)',
                 padding: '28px 0', flexShrink: 0,
                 borderRight: '1px solid var(--border)',
@@ -103,7 +103,7 @@ export default function AdminDashboard() {
             </aside>
 
             {/* Main content */}
-            <div style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
+            <div className="dashboard-main" style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
                 {/* Header */}
                 <div className="animate-fadeInUp" style={{ marginBottom: '28px' }}>
                     <h1 className="font-display" style={{
@@ -118,7 +118,7 @@ export default function AdminDashboard() {
 
                 {/* Summary Cards */}
                 {analytics && (
-                    <div className="animate-fadeInUp" style={{
+                    <div className="animate-fadeInUp dashboard-stats-grid" style={{
                         display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
                         gap: '14px', marginBottom: '28px',
                     }}>
@@ -132,7 +132,7 @@ export default function AdminDashboard() {
                 {/* ══════ Overview Tab ══════ */}
                 {tab === 'overview' && analytics && (
                     <div className="animate-fadeInUp">
-                        <div style={{
+                        <div className="dashboard-overview-grid" style={{
                             display: 'grid', gridTemplateColumns: '1fr 1fr',
                             gap: '20px', marginBottom: '20px',
                         }}>

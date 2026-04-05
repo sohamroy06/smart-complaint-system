@@ -52,9 +52,9 @@ export default function TechnicianDashboard() {
     const formatDate = (d) => new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
     return (
-        <div style={{ display: 'flex', minHeight: 'calc(100vh - 72px)' }}>
+        <div className="dashboard-layout" style={{ display: 'flex', minHeight: 'calc(100vh - 72px)' }}>
             {/* Sidebar */}
-            <aside style={{
+            <aside className="dashboard-sidebar" style={{
                 width: '240px', background: 'var(--surface-variant)',
                 padding: '28px 0', flexShrink: 0,
                 borderRight: '1px solid var(--border)',
@@ -84,7 +84,7 @@ export default function TechnicianDashboard() {
             </aside>
 
             {/* Main content */}
-            <div style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
+            <div className="dashboard-main" style={{ flex: 1, padding: '32px', overflow: 'auto' }}>
                 {/* Header */}
                 <div className="animate-fadeInUp" style={{ marginBottom: '28px' }}>
                     <div style={{
@@ -104,7 +104,7 @@ export default function TechnicianDashboard() {
                 </div>
 
                 {/* Stats */}
-                <div className="animate-fadeInUp" style={{
+                <div className="animate-fadeInUp dashboard-stats-grid" style={{
                     display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
                     gap: '14px', marginBottom: '28px',
                 }}>

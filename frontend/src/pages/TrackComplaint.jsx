@@ -89,10 +89,10 @@ export default function TrackComplaint() {
     });
 
     return (
-        <div style={{ maxWidth: '760px', margin: '0 auto', padding: '40px 24px' }}>
+        <div className="track-page" style={{ maxWidth: '760px', margin: '0 auto', padding: '40px 24px' }}>
             {/* Hero */}
             <div className="animate-fadeInUp" style={{ marginBottom: '36px' }}>
-                <h1 className="font-display" style={{
+                <h1 className="font-display track-hero-title" style={{
                     fontSize: '2.4rem', fontWeight: 800, marginBottom: '12px',
                     lineHeight: 1.15, letterSpacing: '-0.02em',
                 }}>
@@ -107,15 +107,15 @@ export default function TrackComplaint() {
             </div>
 
             {/* Tabs */}
-            <div className="animate-fadeInUp" style={{
+            <div className="animate-fadeInUp track-tabs" style={{
                 display: 'flex', gap: '8px', marginBottom: '28px',
                 padding: '5px', background: 'var(--surface-variant)',
                 borderRadius: 'var(--radius-lg)',
             }}>
-                <button style={tabStyle(activeTab === 'id')} onClick={() => setActiveTab('id')}>
+                <button className="track-tab-btn" style={tabStyle(activeTab === 'id')} onClick={() => setActiveTab('id')}>
                     🔖 Track by ID
                 </button>
-                <button style={tabStyle(activeTab === 'phone')} onClick={() => setActiveTab('phone')}>
+                <button className="track-tab-btn" style={tabStyle(activeTab === 'phone')} onClick={() => setActiveTab('phone')}>
                     📱 Track by Phone
                 </button>
             </div>
@@ -123,7 +123,7 @@ export default function TrackComplaint() {
             {/* ══════ TAB: Track by ID ══════ */}
             {activeTab === 'id' && (
                 <div>
-                    <form onSubmit={handleTrack} className="animate-fadeInUp" style={{
+                    <form onSubmit={handleTrack} className="animate-fadeInUp track-search-form" style={{
                         display: 'flex', gap: '12px', marginBottom: '28px',
                     }}>
                         <input
@@ -174,7 +174,7 @@ export default function TrackComplaint() {
             {/* ══════ TAB: Track by Phone ══════ */}
             {activeTab === 'phone' && (
                 <div>
-                    <form onSubmit={handlePhoneTrack} className="animate-fadeInUp" style={{
+                    <form onSubmit={handlePhoneTrack} className="animate-fadeInUp track-search-form" style={{
                         display: 'flex', gap: '12px', marginBottom: '28px',
                     }}>
                         <input
@@ -212,7 +212,7 @@ export default function TrackComplaint() {
                                 />
                             ) : (
                                 <div>
-                                    <div style={{
+                                    <div className="phone-results-header" style={{
                                         display: 'flex', justifyContent: 'space-between',
                                         alignItems: 'center', marginBottom: '16px',
                                     }}>
@@ -220,7 +220,7 @@ export default function TrackComplaint() {
                                             Active Complaints
                                         </div>
                                         {/* SLA legend */}
-                                        <div style={{
+                                        <div className="sla-legend" style={{
                                             display: 'flex', gap: '12px',
                                             fontSize: '0.68rem', fontWeight: 700,
                                             color: 'var(--on-surface-dim)',
@@ -264,12 +264,12 @@ export default function TrackComplaint() {
 /* ── Full complaint detail ─────────────────────────────────────────── */
 function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_STEPS, STATUS_LABELS, STATUS_ICONS, getStepIndex }) {
     return (
-        <div className="glass-card-static animate-fadeInUp" style={{
+        <div className="glass-card-static animate-fadeInUp complaint-detail-card" style={{
             padding: '32px',
             borderLeft: complaint.isUrgent ? '3px solid var(--danger)' : 'none',
         }}>
             {/* Header */}
-            <div style={{
+            <div className="complaint-header" style={{
                 display: 'flex', justifyContent: 'space-between',
                 alignItems: 'center', marginBottom: '24px',
                 flexWrap: 'wrap', gap: '14px',
@@ -285,7 +285,7 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
                         fontFamily: 'monospace',
                     }}>{complaint.trackingId}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div className="complaint-header-badges" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <DaysPendingBadge createdAt={complaint.createdAt} />
                     <EscalationDot level={complaint.escalationLevel} />
                     <StatusBadge status={complaint.status} isUrgent={complaint.isUrgent} />
@@ -294,7 +294,7 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
 
             {/* Progress Steps */}
             {complaint.status !== 'ESCALATED' && (
-                <div style={{
+                <div className="complaint-progress" style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     marginBottom: '24px', padding: '18px', borderRadius: 'var(--radius)',
                     background: 'var(--surface-variant)',
@@ -342,7 +342,7 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
             )}
 
             {/* Info Grid */}
-            <div style={{
+            <div className="complaint-info-grid" style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr',
                 gap: '14px', marginBottom: '20px',
             }}>
@@ -387,7 +387,7 @@ function ComplaintDetail({ complaint, onConfirm, confirming, formatDate, STATUS_
             </div>
 
             {/* SLA Banner */}
-            <div style={{
+            <div className="sla-banner" style={{
                 padding: '14px 18px', borderRadius: '12px', marginBottom: '18px',
                 background: complaint.escalationLevel === 'RED' ? 'rgba(255,92,92,0.05)' :
                     complaint.escalationLevel === 'YELLOW' ? 'rgba(255,181,71,0.05)' : 'rgba(105,246,184,0.05)',
